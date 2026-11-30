@@ -1560,7 +1560,7 @@ But if any participating node does not contain the full certificate chain needed
         <section anchor="sec-ops-participating-time">
           <name>Time Keeping</name>
           <t>
-A special consideration about the participating nodes is the ability to synchronize their time keepers to a sufficient accuracy for normal operations of BPv7.
+A special consideration about the participating nodes is the ability to synchronize their time keepers to a sufficient accuracy for normal operations of the Bundle Protocol.
           </t>
           <t>
 In a PKIX environment this is needed as part of PKC path validation to ensure that all certificates in a path are valid at the reference time (a non-zero Bundle Creation Time as defined in <xref target="sec-context-auth-valid-cert"/>).
