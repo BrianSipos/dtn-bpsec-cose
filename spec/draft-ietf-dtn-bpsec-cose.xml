@@ -1597,7 +1597,7 @@ This could be because not all of the participating nodes support the same algori
 The logic in this case is that a security operation is valid if any one contained signature is valid (along with all of the other BPSec processing requirements).
           </t>
           <t>
-This could also be used to provide "parallel" signatures (one traditional and one post-quantum) <xref target="RFC9794"/> for a single target.
+This could also be used to provide "parallel" signatures for hybrid signing (one traditional and one post-quantum) <xref target="RFC9794"/> of a single target.
 The logic in this case is that a security operation is valid when all (or some policy-mandated subset) of the contained signatures are valid.
 This form of parallel signature in COSE is "separable" because an on-path attacker can simply remove one or more of the signatures and the others will still be independently valid.
 This threat is discussed in <xref target="sec-threat-sig-strip"/>, with a future mitigation explained in <xref target="sec-future-algs"/>.
