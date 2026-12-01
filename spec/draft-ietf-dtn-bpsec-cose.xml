@@ -1902,7 +1902,7 @@ This section separates security considerations into threat categories based on g
       <section anchor="sec-threat-block-replay">
         <name>Threat: BPSec Block Replay</name>
         <t>
-The bundle's primary block contains fields which uniquely identify a bundle: a non-null Source Node ID, Creation Timestamp (time and sequence number), and fragment parameters (see <xref section="4.3.1" target="RFC9171"/>).
+The bundle's primary block contains fields which uniquely identify a bundle: a non-null Source Node ID, Creation Timestamp (DTN time and sequence number), and fragment parameters (see <xref section="4.3.1" target="RFC9171"/>).
 These same fields are used to correlate Administrative Records with the bundles for which the records were generated.
 Including the primary block in the AAD Scope for integrity and confidentiality (see <xref target="sec-ASB-param-AAD-scope"/>) binds the verification of the security block to its parent bundle and disallows replay (in a different bundle) of a target block with its BIB or BCB.
         </t>
@@ -1912,7 +1912,7 @@ If an agent mistakenly allows the use of non-AEAD encryption when decrypting and
         </t>
         <t>
 One of the conditions for uniquely identifying a bundle by its primary block is that its Source Node ID is non-null, and thus the bundle is not "anonymous" as defined by <xref target="RFC9171"/>.
-All of the anti-replay logic discussed in this document, and for BPSec generally in <xref section="8.2" target="RFC9172"/>, relies on a non-null Source Node ID.
+Replay protection based on unique bundle identification relies on a non-null Source Node ID.
         </t>
         <t>
 Although the including the primary block as AAD will prevent replay of a target and security block within a <em>different</em> bundle, nothing in this security context prevents replay of an entire fully-valid bundle across time over the same path or across different paths.
