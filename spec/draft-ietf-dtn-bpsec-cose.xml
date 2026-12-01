@@ -808,13 +808,22 @@ Security verifiers and acceptors <bcp14>SHALL NOT</bcp14> assume that a validate
             <name>Certificate Validation</name>
             <t>
 For each end-entity certificate contained in or identified by by a COSE result, a security verifier or acceptor <bcp14>SHALL</bcp14> perform the certification path validation of <xref section="6" target="RFC5280"/> up to one of the acceptor's trusted CA certificates.
-When evaluating a certificate Validity time interval, a security verifier or acceptor <bcp14>SHALL</bcp14> use the Bundle Creation Time of the primary block as the reference instead of the current time.
+            </t>
+            <t>
+When evaluating a certificate Validity time interval, a security verifier or acceptor <bcp14>SHALL</bcp14> use a non-zero Bundle Creation Time of the primary block as the reference instead of the current time.
+A Bundle Creation Time of zero indicates that the time is "unknown" as defined in <xref section="4.2.6" target="RFC9171"/>, and does not provide a valid reference time for evaluating Validity time intervals.
+A security verifier or acceptor <bcp14>SHALL NOT</bcp14> interpret Bundle Creation Time of zero as the DTN epoch or allow it to be used for evaluating Validity time intervals.
+            </t>
+            <t>
 If enabled by local policy, the entity <bcp14>SHALL</bcp14> perform an OCSP check of each certificate providing OCSP authority information in accordance with <xref target="RFC6960"/>.
-If certificate validation fails or if security policy disallows a certificate for any reason, the acceptor <bcp14>SHALL</bcp14> treat the associated security result as failed.
-Leaving out part of the certification chain can cause the entity to fail to validate a certificate if the left-out certificates are unknown to the entity (see <xref target="sec-threat-untrust-cert"/>).
+Determination of when to enable OCSP validation by a validating entity is discussed in <xref target="sec-ops-ocsp"/>.
             </t>
             <t>
 For each end-entity certificate contained in or identified by a COSE context result, a security verifier or acceptor <bcp14>SHALL</bcp14> apply security policy to the Key Usage extension (if present) and Extended Key Usage extension (if present) in accordance with <xref section="4.2.1.12" target="RFC5280"/> and the profile in <xref target="sec-pkix-profile"/>.
+            </t>
+            <t>
+If certificate validation fails or if security policy disallows a certificate for any reason, the acceptor <bcp14>SHALL</bcp14> treat the associated security result as failed.
+Leaving out part of the certification chain can cause the entity to fail to validate a certificate if the left-out certificates are unknown to the entity (see <xref target="sec-threat-untrust-cert"/>).
             </t>
           </section>
           <section anchor="sec-context-auth-valid-nodeid">
@@ -1551,8 +1560,14 @@ But if any participating node does not contain the full certificate chain needed
         <section anchor="sec-ops-participating-time">
           <name>Time Keeping</name>
           <t>
-A special consideration about the participating nodes is the ability to synchronize their time keepers to a sufficient accuracy.
-In a PKIX environment this is needed as part of PKC path validation to ensure that all certificates in a path are valid at the reference time (bundle creation time as defined in <xref target="sec-context-auth-valid-cert"/>).
+A special consideration about the participating nodes is the ability to synchronize their time keepers to a sufficient accuracy for normal operations of the Bundle Protocol.
+          </t>
+          <t>
+In a PKIX environment this is needed as part of PKC path validation to ensure that all certificates in a path are valid at the reference time (a non-zero Bundle Creation Time as defined in <xref target="sec-context-auth-valid-cert"/>).
+The use of that in-bundle reference time relaxes the need for time synchronization between the source node (defining the Bundle Creation Time), any security sources (using that time to choose an appropriate end-entity PKC), and any verifying or accepting nodes (using that time to validate the full PKC chain).
+It also imposes a restriction that the source node be able to choose an appropriate non-zero Bundle Creation Time.
+          </t>
+          <t>
 Even in a non-PKIX environment, there is still an expectation that shared keys will have an associated validity time limit used to control time-variant security policy or an associated data volume limit to avoid <xref target="sec-threat-overuse">key overuse</xref>.
           </t>
         </section>
@@ -1579,11 +1594,14 @@ When not all participating nodes can be guaranteed to have either the old or new
           <t>
 Another possible need for multiple signatures is to provide different signing algorithms for the same security operation.
 This could be because not all of the participating nodes support the same algorithms but there is a set that is known to have at least one algorithm supported by each node.
+The logic in this case is that a security operation is valid if any one contained signature is valid (along with all of the other BPSec processing requirements).
           </t>
           <t>
-This could also be used to provide parallel signatures (one traditional and one post-quantum) for a single target, which is not the same as a "hybrid" signature <xref target="RFC9794"/> as explained in <xref section="13" target="RFC9958"/>.
-This form of parallel signature in COSE is "separable" and can only be enforced by verifier policy requiring a specific valid signing set because an on-path attacker can simply remove one or more of the signatures and the others will still be valid.
-Proper hybrid signature algorithms are discussed in <xref target="sec-future-algs"/>.
+This could also be used to provide "parallel" signatures for hybrid signing (one traditional and one post-quantum) <xref target="RFC9794"/> of a single target.
+The logic in this case is that a security operation is valid when all (or some policy-mandated subset) of the contained signatures are valid.
+This form of parallel signature in COSE is "separable" because an on-path attacker can simply remove one or more of the signatures and the others will still be independently valid.
+This threat is discussed in <xref target="sec-threat-sig-strip"/>, with a future mitigation explained in <xref target="sec-future-algs"/>.
+It is a local policy decision on the verifying or accepting node as to if and how many parallel signatures are required on any specific operation in any specific bundle.
           </t>
         </section>
       </section>
@@ -1857,7 +1875,7 @@ For algorithms which do have a deterministic mode the nonce can be derived from 
       <section anchor="sec-ops-ocsp">
         <name>Use of OCSP for PKIX Validation</name>
         <t>
-The certificate profile in <xref target="sec-pkix-profile"/> allows and policy recommendations in <xref target="sec-context-auth-policy-rec"/> enables the use of OCSP during certificate validation.
+The certificate profile in <xref target="sec-pkix-profile"/> allows and policy recommendations in <xref target="sec-context-auth-policy-rec"/> prefers the use of OCSP during certificate validation.
 The use of OCSP enables prompt revocation of long-lived certificates but entails online access between the validating entity and an OCSP responder.
         </t>
         <t>
@@ -1884,13 +1902,21 @@ This section separates security considerations into threat categories based on g
       <section anchor="sec-threat-block-replay">
         <name>Threat: BPSec Block Replay</name>
         <t>
-The bundle's primary block contains fields which uniquely identify a bundle: the Source Node ID, Creation Timestamp, and fragment parameters (see <xref section="4.3.1" target="RFC9171"/>).
+The bundle's primary block contains fields which uniquely identify a bundle: a non-null Source Node ID, Creation Timestamp (DTN time and sequence number), and fragment parameters (see <xref section="4.3.1" target="RFC9171"/>).
 These same fields are used to correlate Administrative Records with the bundles for which the records were generated.
-Including the primary block in the AAD Scope for integrity and confidentiality (see <xref target="sec-ASB-param-AAD-scope"/>) binds the verification of the secured block to its parent bundle and disallows replay of any block with its BIB or BCB.
+Including the primary block in the AAD Scope for integrity and confidentiality (see <xref target="sec-ASB-param-AAD-scope"/>) binds the verification of the security block to its parent bundle and disallows replay (in a different bundle) of a target block with its BIB or BCB.
         </t>
         <t>
-This profile of COSE limits the encryption algorithms to only AEAD in order to include the context of the encrypted data as AAD.
+This profile of COSE limits the encryption algorithms to only AEAD in order to include the bundle context of the encrypted data as AAD.
 If an agent mistakenly allows the use of non-AEAD encryption when decrypting and verifying a BCB, the possibility of block replay attack is present.
+        </t>
+        <t>
+One of the conditions for uniquely identifying a bundle by its primary block is that its Source Node ID is non-null, and thus the bundle is not "anonymous" as defined by <xref target="RFC9171"/>.
+Replay protection based on unique bundle identification relies on a non-null Source Node ID.
+        </t>
+        <t>
+Although the including the primary block as AAD will prevent replay of a target and security block within a <em>different</em> bundle, nothing in this security context prevents replay of an entire fully-valid bundle across time over the same path or across different paths.
+Such duplicate detection and suppression is outside the scope of this document, and may in fact be a legitimate redundancy or routing strategy.
         </t>
       </section>
       <section anchor="sec-threat-untrust-cert">
@@ -2003,12 +2029,26 @@ Because this use of COSE leaves the specific algorithms chosen for BIB and BCB u
 The enforcement of acceptable algorithms applies to the security source node as well as all verifier and acceptor nodes (as discussed in <xref target="sec-threat-downgrade"/>).
         </t>
       </section>
+      <section anchor="sec-threat-sig-strip">
+        <name>Threat: Parallel Signature Stripping</name>
+        <t>
+When parallel signatures are used within a COSE_Sign message, as explained in <xref target="sec-ops-multi-sig-algs"/>, they have a weak separability because each signature on its own is valid and an on-path attacker can intentionally strip off one or more of the signatures while leaving the remainder.
+One way to avoid this kind of attack is for security policy on all verifier and acceptor nodes to require some combination of signature algorithms to all be present and succeed on specific security operations within specific bundles.
+Unfortunately, this can greatly increase the complexity of security policy syntax and processing and might also require parallel PKIX certificates to go along with each combination of parallel signature need.
+        </t>
+        <t>
+Another mitigation is to combine multiple signature algorithm families into a single "composite" signature as explained in <xref section="13" target="RFC9958"/>.
+This behaves to all security entities as a single opaque signature with single private signing key and single public verifying key.
+Although there are no currently registered COSE or PKIX code points for implementing composite signatures, there is work in progress to register such code points as explained in <xref target="sec-future-algs"/>.
+        </t>
+      </section>
       <section>
         <name>Inherited Security Considerations</name>
         <t>
 All of the security considerations of the underlying BPSec <xref target="RFC9172"/> apply to this security context.
 Because this security context uses whole COSE messages and inherits all COSE processing, all of the security considerations of <xref target="RFC9052"/> apply to this security context.
 When public key certificates are used, all of the security considerations of <xref target="RFC5280"/> and any other narrowing PKIX profile apply to this security context.
+When OCSP is enabled by a validating entity, the security considerations of <xref target="RFC6960"/> apply to this security context.
         </t>
       </section>
       <section anchor="sec-threat-aad-mod">
@@ -2060,10 +2100,10 @@ In addition, one recommendation of the ECCG is to use PQ algorithms only in hybr
         </t>
         <t>
 For using a PQ signature within BIB results beyond the <xref target="sec-interop-alg-ml">ML-DSA family</xref>, drafts exist for other NIST algorithms FN-DSA <xref target="I-D.ietf-cose-falcon"/> and SLH-DSA <xref target="I-D.ietf-cose-sphincs-plus"/>.
-To address PQ/T hybrid signature needs, a draft exists for using composite construction of signatures and keys <xref target="I-D.ietf-jose-pq-composite-sigs"/> in a way which is compatible with hybrid use in other IETF protocols and related cryptographic libraries.
+To address PQ/T composite signature needs (see <xref target="sec-threat-sig-strip"/>), a draft exists for using composite construction of signatures and keys <xref target="I-D.ietf-jose-pq-composite-sigs"/> in a way which is compatible with hybrid use in other IETF protocols and related cryptographic libraries.
         </t>
         <t>
-For using a PQ key encapsulation mechanism (KEM) within BCB results, there are drafts for both direct ML-KEM use in a COSE recipient <xref target="I-D.ietf-cose-pqc-kem"/> and within Hybrid Public Key Encryption (HPKE) <xref target="I-D.ietf-cose-hpke"/> as both PQ-only and PQ/T hybrids <xref target="I-D.ietf-cose-hpke-pq-pqt"/>.
+For using a PQ key encapsulation mechanism (KEM) within BCB results, there are drafts for both pure ML-KEM use in a COSE recipient <xref target="I-D.ietf-cose-pqc-kem"/> and within Hybrid Public Key Encryption (HPKE) <xref target="I-D.ietf-cose-hpke"/> as both PQ-only and PQ/T composite <xref target="I-D.ietf-cose-hpke-pq-pqt"/>.
 HPKE itself represents a future pathway for COSE to support more advanced encryption and recipient cipher-suites in a way which shares common processing with other IETF protocols and related cryptographic libraries.
         </t>
       </section>
