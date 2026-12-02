@@ -47,12 +47,12 @@ The CBOR Object Signing and Encryption (COSE) specifications <xref target="RFC90
       </t>
       <t>
 This document defines how to use the algorithms and encodings of COSE within BPSec blocks to apply those algorithms to Bundle security in <xref target="sec-bpsec-context"/>.
-A bare minimum of interoperability algorithms and algorithm parameters is specified by this document in <xref target="sec-COSE-profile"/>.
-The focus of the recommended algorithms is to allow BPSec to be used in a Public Key Infrastructure (PKI) as described in <xref target="sec-pkix-env"/> using a certificate profile defined in <xref target="sec-pkix-profile"/>.
+A bare minimum of interoperability algorithms and algorithm parameters is specified by this document in <xref target="sec-cose"/>.
+The focus of the recommended algorithms is to allow BPSec to be used in a Public Key Infrastructure (PKI) as described in <xref target="sec-pkix-env"/> using a certificate profile defined in <xref target="sec-pkix"/>.
       </t>
       <t>
-Examples of specific security operations are provided in <xref target="sec-example-ops"/> to aid in implementation support of the interoperability algorithms of <xref target="sec-interop-alg"/>.
-Examples of public key certificates are provided in <xref target="sec-example-pkc"/> which are compatible with the profile in <xref target="sec-pkix-profile"/> and specific corresponding algorithms.
+Examples of specific security operations are provided in <xref target="sec-example-ops"/> to aid in implementation support of the interoperability algorithms of <xref target="sec-cose-algs"/>.
+Examples of public key certificates are provided in <xref target="sec-example-pkc"/> which are compatible with the profile in <xref target="sec-pkix"/> and specific corresponding algorithms.
       </t>
       <section>
         <name>Scope</name>
@@ -80,7 +80,7 @@ This specification gives requirements about how to use PKIX certificates issued 
         </t>
         <t>
 To support the PKIX uses defined in this document, the CA(s) issuing certificates for BP nodes are aware of the end use of the certificate, have a mechanism for verifying ownership of a Node ID, and are issuing certificates directly for that Node ID.
-BPSec security verifiers and acceptors authenticate the Node ID of security sources when verifying integrity (see <xref target="sec-context-auth"/>) using a public key provided by a PKIX certificate (see <xref target="sec-context-auth"/>) following the certificate profile of <xref target="sec-pkix-profile"/>.
+BPSec security verifiers and acceptors authenticate the Node ID of security sources when verifying integrity (see <xref target="sec-context-auth"/>) using a public key provided by a PKIX certificate (see <xref target="sec-context-auth"/>) following the certificate profile of <xref target="sec-pkix"/>.
         </t>
       </section>
       <section>
@@ -606,7 +606,7 @@ Because confidentiality of the primary block is disallowed by BPSec, there is no
       <section>
         <name>Key Considerations</name>
         <t>
-This specification does not impose any additional key requirements beyond those already specified for each COSE algorithm required in <xref target="sec-COSE-profile"/>.
+This specification does not impose any additional key requirements beyond those already specified for each COSE algorithm required in <xref target="sec-cose"/>.
         </t>
         <t>
 It is expected, but not required, that keys referenced and used by COSE messages in this context will themselves be managed as COSE Key objects as defined in <xref section="7" target="RFC9052"/>.
@@ -616,7 +616,7 @@ Using native COSE Key objects simplifies the work of an implementation to align 
       <section>
         <name>Canonicalization Algorithms</name>
         <t>
-Generating or processing COSE messages for the COSE context follows the profile defined in <xref target="sec-COSE-profile"/> with the "protected attributes from the application" (<em>i.e.</em>, the external AAD) generated as defined in <xref target="sec-secctx-aad"/>, any use of KDF context information as defined in <xref target="sec-secctx-kdfctx"/>, and the detached payload being the BTSD content from the target block as defined in <xref target="sec-secctx-payload"/>.
+Generating or processing COSE messages for the COSE context follows the profile defined in <xref target="sec-cose"/> with the "protected attributes from the application" (<em>i.e.</em>, the external AAD) generated as defined in <xref target="sec-secctx-aad"/>, any use of KDF context information as defined in <xref target="sec-secctx-kdfctx"/>, and the detached payload being the BTSD content from the target block as defined in <xref target="sec-secctx-payload"/>.
         </t>
         <section anchor="sec-secctx-aad">
           <name>Generating External AAD</name>
@@ -721,12 +721,12 @@ Within that structure the following items are specialized for this BPSec context
           </t>
           <aside>
             <t>
-For the interoperability algorithms of <xref target="sec-interop-alg"/> the only algorithms which use KDF context are direct+HKDF and the ECDH family (all variations).
+For the interoperability algorithms of <xref target="sec-cose-algs"/> the only algorithms which use KDF context are direct+HKDF and the ECDH family (all variations).
             </t>
           </aside>
           <t>
 The <tt>AlgorithmID</tt> item is fully defined by COSE and not affected by this application.
-Due to constraints imposed in <xref target="sec-interop-hdr"/> to not use in-message context values, all of the items within <tt>PartyUInfo</tt> and <tt>PartyVInfo</tt> will be the <tt>null</tt> value.
+Due to constraints imposed in <xref target="sec-cose-hdr"/> to not use in-message context values, all of the items within <tt>PartyUInfo</tt> and <tt>PartyVInfo</tt> will be the <tt>null</tt> value.
 The remaining application-defined inputs to the KDF context are the optional supplemental public info "other" item and optional supplemental private info item.
 The supplemental private info item <bcp14>SHALL NOT</bcp14> be used by this application of COSE.
 The supplemental public info "other" item <bcp14>SHALL</bcp14> be present and its content consists of an encoded CBOR sequence, generated by concatenating the following byte string parts:
@@ -783,12 +783,12 @@ This also means that if the target BTSD was encoded in a non-conforming way, for
 This section describes block-level requirements for handling COSE security data.
         </t>
         <t>
-All security results generated for BIB or BCB blocks <bcp14>SHALL</bcp14> conform to the COSE profile of <xref target="sec-COSE-profile"/> with header augmentation as defined in <xref target="sec-ASB-param-additional"/>.
+All security results generated for BIB or BCB blocks <bcp14>SHALL</bcp14> conform to the COSE profile of <xref target="sec-cose"/> with header augmentation as defined in <xref target="sec-ASB-param-additional"/>.
         </t>
         <section anchor="sec-context-auth">
           <name>Node Authentication</name>
           <t>
-This section explains how the certificate profile of <xref target="sec-pkix-profile"/> is used by a security acceptor to both validate an end-entity certificate and to use that certificate to authenticate the security source for an integrity result.
+This section explains how the certificate profile of <xref target="sec-pkix"/> is used by a security acceptor to both validate an end-entity certificate and to use that certificate to authenticate the security source for an integrity result.
 For a confidentiality result, some of the requirements in this section are implicit in an implementation using a private key associated with a certificate used by a result recipient.
 It is an implementation matter to ensure that a BP agent is configured to generate or receive results associated with valid certificates.
           </t>
@@ -819,7 +819,7 @@ If enabled by local policy, the entity <bcp14>SHALL</bcp14> perform an OCSP chec
 Determination of when to enable OCSP validation by a validating entity is discussed in <xref target="sec-ops-ocsp"/>.
             </t>
             <t>
-For each end-entity certificate contained in or identified by a COSE context result, a security verifier or acceptor <bcp14>SHALL</bcp14> apply security policy to the Key Usage extension (if present) and Extended Key Usage extension (if present) in accordance with <xref section="4.2.1.12" target="RFC5280"/> and the profile in <xref target="sec-pkix-profile"/>.
+For each end-entity certificate contained in or identified by a COSE context result, a security verifier or acceptor <bcp14>SHALL</bcp14> apply security policy to the Key Usage extension (if present) and Extended Key Usage extension (if present) in accordance with <xref section="4.2.1.12" target="RFC5280"/> and the profile in <xref target="sec-pkix"/>.
             </t>
             <t>
 If certificate validation fails or if security policy disallows a certificate for any reason, the acceptor <bcp14>SHALL</bcp14> treat the associated security result as failed.
@@ -842,7 +842,7 @@ A <bcp14>RECOMMENDED</bcp14> security policy is that if an Extended Key Usage is
 A <bcp14>RECOMMENDED</bcp14> security policy is to require a validated Node ID (of <xref target="sec-context-auth-valid-nodeid"/>) and to ignore any other identifiers in the end-entity certificate.
           </t>
           <t>
-This policy relies on and informs the certificate requirements in <xref target="sec-asym-keys-policy-rec"/> and <xref target="sec-pkix-profile"/>.
+This policy relies on and informs the certificate requirements in <xref target="sec-asym-keys-policy-rec"/> and <xref target="sec-pkix"/>.
 This policy assumes that a DTN-aware CA (see <xref target="sec-pkix-env"/>) will only issue a certificate for a Node ID when it has verified that the private key holder actually controls the DTN node; this is needed to avoid the threat identified in <xref target="sec-threat-node-impersonation"/>.
 This policy requires that a certificate contain a NODE-ID and allows the certificate to also contain network-level identifiers.
 A tailored policy on a more controlled network could relax the requirement on Node ID validation and/or Extended Key Usage presence.
@@ -850,7 +850,7 @@ A tailored policy on a more controlled network could relax the requirement on No
         </section>
       </section>
     </section>
-    <section anchor="sec-COSE-profile">
+    <section anchor="sec-cose">
       <name>COSE Profile</name>
       <t>
 This section contains requirements which apply to the use of COSE within the BPSec security context defined in this document.
@@ -897,7 +897,7 @@ Implementations <bcp14>SHOULD</bcp14> support at least 25 parameters per header 
         <t>
 Implementations <bcp14>SHALL</bcp14> support at least 32 bytes length for the "kid", "kid context", and "static key id" parameters.
 This length is enough to support using Universally Unique IDentifiers (UUIDs) <xref target="RFC9562"/> or key thumbprints <xref target="RFC9679"/> (using SHA-256) for those values.
-All other header parameters listed in <xref target="sec-interop-hdr"/> have lengths bounded by their definitions and associated algorithms (<em>e.g.</em>, the thumbprints contain byte strings output by specific hash algorithms).
+All other header parameters listed in <xref target="sec-cose-hdr"/> have lengths bounded by their definitions and associated algorithms (<em>e.g.</em>, the thumbprints contain byte strings output by specific hash algorithms).
         </t>
         <t>
 This profile imposes no minimum capabilities of the internal key store, credential store, or trust store of an implementation.
@@ -912,7 +912,7 @@ Using implied keys has an interoperability risk, see <xref target="sec-threat-un
 A BPSec security operation always occurs within the context of an immutable primary block with its fields (specifically the Source Node ID) and an abstract security block (ASB) with its Security Source EID.
         </t>
       </section>
-      <section anchor="sec-interop-alg">
+      <section anchor="sec-cose-algs">
         <name>Interoperability Algorithms</name>
         <t>
 The minimum set of COSE algorithms needed for interoperability is listed in this section and organized by the family of associated key material.
@@ -931,9 +931,9 @@ The breadth of algorithm variety is intended to cover many different current use
         <section>
           <name>Hashing Algorithms</name>
           <t>
-Implementations conforming to this specification <bcp14>SHALL</bcp14> support the non-keyed hash algorithms in <xref target="tab-interop-algs-hash"/> if they will operate with public key certificates.
+Implementations conforming to this specification <bcp14>SHALL</bcp14> support the non-keyed hash algorithms in <xref target="tab-cose-algs-hash"/> if they will operate with public key certificates.
           </t>
-          <table anchor="tab-interop-algs-hash">
+          <table anchor="tab-cose-algs-hash">
             <name>Hash Algorithms</name>
             <thead>
               <tr>
@@ -979,7 +979,7 @@ The truncated algorithms are useful for certificate filtering using shorter thum
         <section>
           <name>Symmetric Algorithms</name>
           <t>
-Implementations conforming to this specification <bcp14>SHALL</bcp14> support the symmetric keyed algorithms in <xref target="tab-interop-algs-sym"/>.
+Implementations conforming to this specification <bcp14>SHALL</bcp14> support the symmetric keyed algorithms in <xref target="tab-cose-algs-sym"/>.
           </t>
           <aside>
             <t>
@@ -989,7 +989,7 @@ The symmetric keyed algorithms here are not a super-set of those available in th
           <t>
 The "direct" algorithm is really just a recipient placeholder to allow using a content key identifier in a that COSE layer, so has no cryptographic function or effect on security strength.
           </t>
-          <table anchor="tab-interop-algs-sym">
+          <table anchor="tab-cose-algs-sym">
             <name>Symmetric Algorithms</name>
             <thead>
               <tr>
@@ -1072,10 +1072,10 @@ When a COSE_Mac or COSE_Encrypt is used with a single recipient, the direct HKDF
 The use of HKDF also binds to the content layer algorithm code point and mitigates the possibility of a <xref target="sec-threat-downgrade">downgrade attack</xref>.
           </t>
         </section>
-        <section anchor="sec-interop-alg-ecc">
+        <section anchor="sec-cose-algs-ecc">
           <name>ECC Algorithms</name>
           <t>
-Implementations conforming to this specification <bcp14>SHALL</bcp14> support the elliptic curve cryptography (ECC) algorithms in <xref target="tab-interop-algs-ecc"/> if they will operate with ECC key material using NIST curves.
+Implementations conforming to this specification <bcp14>SHALL</bcp14> support the elliptic curve cryptography (ECC) algorithms in <xref target="tab-cose-algs-ecc"/> if they will operate with ECC key material using NIST curves.
           </t>
           <aside>
             <t>
@@ -1085,7 +1085,7 @@ The ECC-based algorithms are CNSAv1 conformant only when used with a key having 
 The current ECDH-based algorithms using AES key wrap (code -29 through -34) use HKDF with SHA-256, so do not conform to CNSAv1.
             </t>
           </aside>
-          <table anchor="tab-interop-algs-ecc">
+          <table anchor="tab-cose-algs-ecc">
             <name>ECC Algorithms</name>
             <thead>
               <tr>
@@ -1160,17 +1160,17 @@ ECDH-SS can reduce message size and allows key generation to happen outside of t
 ECDH-ES can provide forward secrecy by using the ephemeral key only for single messages, but also requires the source to generate a new key when needed.
           </t>
         </section>
-        <section anchor="sec-interop-alg-rsa">
+        <section anchor="sec-cose-algs-rsa">
           <name>RSA Algorithms</name>
           <t>
-Implementations conforming to this specification <bcp14>SHALL</bcp14> support the Rivest–Shamir–Adleman (RSA) algorithms in <xref target="tab-interop-algs-rsa"/> if they will operate with RSA key material.
+Implementations conforming to this specification <bcp14>SHALL</bcp14> support the Rivest–Shamir–Adleman (RSA) algorithms in <xref target="tab-cose-algs-rsa"/> if they will operate with RSA key material.
           </t>
           <aside>
             <t>
 The RSA-based algorithms are CNSAv1 and ACMv2 conformant only when used with a key modulus of 3072 bits or larger.
             </t>
           </aside>
-          <table anchor="tab-interop-algs-rsa">
+          <table anchor="tab-cose-algs-rsa">
             <name>RSA Algorithms</name>
             <thead>
               <tr>
@@ -1215,12 +1215,12 @@ When generating a BCB result from an RSA public key, implementations <bcp14>SHAL
 When a COSE_Encrypt is used with an RSA public key, the recipient layer <bcp14>SHALL</bcp14> include a public key identifier (see <xref target="sec-asym-keys"/>).
           </t>
         </section>
-        <section anchor="sec-interop-alg-ml">
+        <section anchor="sec-cose-algs-ml">
           <name>ML Algorithms</name>
           <t>
-Implementations conforming to this specification <bcp14>SHALL</bcp14> support the module-lattice-based (ML) algorithms in <xref target="tab-interop-algs-ml"/> if they will operate with ML key material.
+Implementations conforming to this specification <bcp14>SHALL</bcp14> support the module-lattice-based (ML) algorithms in <xref target="tab-cose-algs-ml"/> if they will operate with ML key material.
           </t>
-          <table anchor="tab-interop-algs-ml">
+          <table anchor="tab-cose-algs-ml">
             <name>ML Algorithms</name>
             <thead>
               <tr>
@@ -1257,22 +1257,22 @@ Uses of ML keys for creating or consuming a BCB result are not supported by this
           </t>
         </section>
       </section>
-      <section anchor="sec-interop-hdr">
+      <section anchor="sec-cose-hdr">
         <name>Needed Header Parameters</name>
         <t>
 The set of COSE header parameters needed for interoperability is listed in this section.
 The full set of COSE header parameters available is managed by IANA <xref target="IANA-COSE"/>.
         </t>
         <t>
-Implementations conforming to this specification <bcp14>SHALL</bcp14> support the header parameters in <xref target="tab-interop-hdrs"/>.
+Implementations conforming to this specification <bcp14>SHALL</bcp14> support the header parameters in <xref target="tab-cose-hdrs"/>.
 This support means required-to-implement not required-to-use for any particular COSE message.
         </t>
         <t>
 Specific COSE algorithms have their own requirements about which header parameters are mandatory or optional to use in the associated COSE message layer.
-The phrasing in <xref target="tab-interop-hdrs"/> uses the term "required" where the parameter needs to be understood by all message processors, "optional" where the need for a parameter is determined by the specific end use, and "conditional" for cases where one parameter of several options is needed by this profile.
+The phrasing in <xref target="tab-cose-hdrs"/> uses the term "required" where the parameter needs to be understood by all message processors, "optional" where the need for a parameter is determined by the specific end use, and "conditional" for cases where one parameter of several options is needed by this profile.
 For example, a choice of specific <xref target="sec-sym-keys">symmetric key identifier</xref> or <xref target="sec-asym-keys">asymmetric key identifier</xref> is conditional and chosen by the source.
         </t>
-        <table anchor="tab-interop-hdrs">
+        <table anchor="tab-cose-hdrs">
           <name>Interoperability Header Parameters</name>
           <thead>
             <tr>
@@ -1436,11 +1436,11 @@ The <bcp14>RECOMMENDED</bcp14> priority policy for including public key identifi
           <li>Some arbitrary identifier is used to correlate to the private key (as a "kid" with an optional "kid context").</li>
         </ol>
         <t>
-Any end-entity certificate associated with a BIB security source or BCB result recipient <bcp14>SHALL</bcp14> adhere to the profile of <xref target="sec-pkix-profile"/>.
+Any end-entity certificate associated with a BIB security source or BCB result recipient <bcp14>SHALL</bcp14> adhere to the profile of <xref target="sec-pkix"/>.
         </t>
       </section>
     </section>
-    <section anchor="sec-pkix-profile">
+    <section anchor="sec-pkix">
       <name>PKIX Certificate Profile</name>
       <t>
 This section contains requirements on public key certificates (PKCs) used with the COSE context, while <xref target="sec-asym-keys"/> contains requirements for how such certificates are transported or identified.
@@ -1460,22 +1460,22 @@ Security verifiers and acceptors <bcp14>SHALL</bcp14> use the Subject Alternativ
       </t>
       <t>
 The Subject Public Key Info field is a mandatory part of any certificate, as explained in <xref section="4.1.2.7" target="RFC5280"/>, and its content includes an "algorithm identifier" as well as the algorithm-specific public key data.
-For the algorithms included in this <xref target="sec-COSE-profile">COSE profile</xref>, corresponding end-entity public key algorithm identifiers and structures are defined in the following specifications.
+For the algorithms included in this <xref target="sec-cose">COSE profile</xref>, corresponding end-entity public key algorithm identifiers and structures are defined in the following specifications.
       </t>
       <dl>
         <dt>ECC families:</dt>
         <dd>
-Public keys for ECDSA or ECDH (see <xref target="sec-interop-alg-ecc"/>) use public key algorithm <tt>id-ecPublicKey</tt> <xref target="RFC5758"/> generally, or use <tt>id-ecDH</tt> <xref target="RFC5480"/> for narrow limiting.
+Public keys for ECDSA or ECDH (see <xref target="sec-cose-algs-ecc"/>) use public key algorithm <tt>id-ecPublicKey</tt> <xref target="RFC5758"/> generally, or use <tt>id-ecDH</tt> <xref target="RFC5480"/> for narrow limiting.
 This is restricted to only <tt>id-ecPublicKey</tt> by CNSAv1 in <xref section="5.4.1" target="RFC8603"/> and by the CA/B Forum <xref target="CABF-TLS"/> <xref target="CABF-SMIME"/>.
         </dd>
         <dt>RSA families:</dt>
         <dd>
-Public keys for RSASSA-PSS or RSAES-OAEP (see <xref target="sec-interop-alg-rsa"/>) use public key algorithm <tt>rsaEncryption</tt> <xref target="RFC3279"/> generally, or use <tt>id-RSASSA-PSS</tt> or <tt>id-RSAES-OAEP</tt> <xref target="RFC4055"/> for narrow limiting.
+Public keys for RSASSA-PSS or RSAES-OAEP (see <xref target="sec-cose-algs-rsa"/>) use public key algorithm <tt>rsaEncryption</tt> <xref target="RFC3279"/> generally, or use <tt>id-RSASSA-PSS</tt> or <tt>id-RSAES-OAEP</tt> <xref target="RFC4055"/> for narrow limiting.
 This is restricted to only <tt>rsaEncryption</tt> by CNSAv1 in <xref section="5.4.2" target="RFC8603"/> and by the CA/B Forum <xref target="CABF-TLS"/> <xref target="CABF-SMIME"/>.
         </dd>
         <dt>ML families:</dt>
         <dd>
-Public keys for ML-DSA (see <xref target="sec-interop-alg-ml"/>) use separate public key algorithms <tt>id-ml-dsa-44</tt>, <tt>id-ml-dsa-65</tt>, and <tt>id-ml-dsa-87</tt> <xref target="RFC9881"/>.
+Public keys for ML-DSA (see <xref target="sec-cose-algs-ml"/>) use separate public key algorithms <tt>id-ml-dsa-44</tt>, <tt>id-ml-dsa-65</tt>, and <tt>id-ml-dsa-87</tt> <xref target="RFC9881"/>.
 This is restricted to only <tt>id-ml-dsa-87</tt> by CNSAv2 in <xref section="6.4" target="I-D.jenkins-cnsa2-pkix-profile"/>.
         </dd>
       </dl>
@@ -1533,7 +1533,7 @@ Effectively this means that a BP node uses separate certificates for transport (
       <name>Operational Considerations</name>
       <t>
 This section explains various operational topics of this BPSec context, based on guidance of the IETF Operations and Management Area Working Group <xref target="RFC5706"/>.
-Many of these topics are related to capabilities that are not mandatory to use in the profiles of <xref target="sec-COSE-profile"/> and <xref target="sec-pkix-profile"/>.
+Many of these topics are related to capabilities that are not mandatory to use in the profiles of <xref target="sec-cose"/> and <xref target="sec-pkix"/>.
 Therefore, this section discusses when their uses is appropriate and when it is not.
       </t>
       <section anchor="sec-ops-participating">
@@ -1632,8 +1632,8 @@ When there are intermediate nodes that need to be verifiers of the operation and
       <section anchor="sec-ops-alg-choice">
         <name>Choice of Key and Algorithm Families</name>
         <t>
-The <xref target="sec-COSE-profile">COSE profile</xref> and <xref target="sec-pkix-profile">PKIX profile</xref> in this document narrow down the wide variety of algorithm families and key-material families available within both the COSE and PKIX environments.
-The subsections under <xref target="sec-interop-alg"/> are organized by key family precisely because the choice of an acceptable key family narrows down the set of compatible COSE algorithms to a small number of options.
+The <xref target="sec-cose">COSE profile</xref> and <xref target="sec-pkix">PKIX profile</xref> in this document narrow down the wide variety of algorithm families and key-material families available within both the COSE and PKIX environments.
+The subsections under <xref target="sec-cose-algs"/> are organized by key family precisely because the choice of an acceptable key family narrows down the set of compatible COSE algorithms to a small number of options.
         </t>
         <t>
 It is expected that the ultimate choice of which families are used in actual security operations will be determined by a small number of least-common acceptable choices among the various BP nodes acting as source, verifier, or acceptor roles for those operations.
@@ -1678,7 +1678,7 @@ For example if overall ASB and total bundle size are driving concerns, the use o
 Another example is if PKCs are available and pre-hashed for management reasons, then their thumbprints are readily available for "x5t" identifiers which can allow easy correlation between the ASB content, in-node logging, and network orchestration configuration.
         </t>
         <t>
-Many of the "conditional" header parameters in <xref target="tab-interop-hdrs"/> depend on the choice of acceptable key identifier for a particular security operation.
+Many of the "conditional" header parameters in <xref target="tab-cose-hdrs"/> depend on the choice of acceptable key identifier for a particular security operation.
 Because of this, a node or mission with constraints on public key certificate use and identification will necessarily have a limited need for key-identifying parameters.
         </t>
         <t>
@@ -1830,7 +1830,7 @@ There are several points during processing when a security source must generate 
 In all cases, the proper functioning of COSE assumes the source entity has a (pseudo-)random number generator (RNG) sufficient to meet the security needs of each algorithm.
         </t>
         <t>
-For the interoperability profile in <xref target="sec-interop-alg"/> these include:
+For the interoperability profile in <xref target="sec-cose-algs"/> these include:
         </t>
         <dl newline="true">
           <dt>KID generation:</dt>
@@ -1875,7 +1875,7 @@ For algorithms which do have a deterministic mode the nonce can be derived from 
       <section anchor="sec-ops-ocsp">
         <name>Use of OCSP for PKIX Validation</name>
         <t>
-The certificate profile in <xref target="sec-pkix-profile"/> allows and policy recommendations in <xref target="sec-context-auth-policy-rec"/> prefers the use of OCSP during certificate validation.
+The certificate profile in <xref target="sec-pkix"/> allows and policy recommendations in <xref target="sec-context-auth-policy-rec"/> prefers the use of OCSP during certificate validation.
 The use of OCSP enables prompt revocation of long-lived certificates but entails online access between the validating entity and an OCSP responder.
         </t>
         <t>
@@ -1957,7 +1957,7 @@ Having a CA-validated certificate does not alone guarantee the identity of the s
       <section anchor="sec-threat-unident-key">
         <name>Threat: Unidentifiable Key</name>
         <t>
-The profile in <xref target="sec-interop-alg"/> recommends key identifiers when possible and the parameters in section <xref target="sec-ASB-parameters"/> allow encoding public keys where available.
+The profile in <xref target="sec-cose-algs"/> recommends key identifiers when possible and the parameters in section <xref target="sec-ASB-parameters"/> allow encoding public keys where available.
 If the application using a COSE Integrity or COSE Confidentiality context leaves out key identification data (in a COSE recipient structure), a security verifier or acceptor for those BPSec blocks only has the primary block available to use when verifying or decrypting the target block.
 This leads to a situation, identified in BPSec Security Considerations, where a signature is verified to be valid but not from the expected Security Source.
         </t>
@@ -1969,7 +1969,7 @@ This can cause a security verifier or acceptor to not be able to properly verify
       <section anchor="sec-threat-notrust-key">
         <name>Threat: Non-Trusted Public Key</name>
         <t>
-The profile in <xref target="sec-interop-alg"/> allows the use of PKIX which typically involves end-entity certificates chained up to a trusted root CA.
+The profile in <xref target="sec-cose-algs"/> allows the use of PKIX which typically involves end-entity certificates chained up to a trusted root CA.
 A BIB can reference or contain end-entity certificates not previously known to a security acceptor but the acceptor can still trust the certificate by verifying it up to a trusted CA.
 In an environment where security verifiers and acceptors are known to already contain needed root and intermediate CAs there is no need to include those CAs in a proper chain within the security parameters, but this has a risk of an acceptor not actually having one of the needed CAs.
         </t>
@@ -2092,14 +2092,14 @@ The use of logging enhances diagnostics for failing security configurations.
       <section anchor="sec-future-algs">
         <name>Future PQ and PQ/T Algorithm Families</name>
         <t>
-This section is non-normative and not part of the current profile in <xref target="sec-COSE-profile"/> because the referenced internet drafts do not yet make permanent registrations in the COSE algorithms registry.
+This section is non-normative and not part of the current profile in <xref target="sec-cose"/> because the referenced internet drafts do not yet make permanent registrations in the COSE algorithms registry.
         </t>
         <t>
 For the case of vulnerability to a cryptographically relevant quantum computer (CRQC), algorithms for signing and key encapsulation have been published by NIST and identified by CNSS <xref target="CNSA2"/> and ECCG <xref target="ACM2"/>.
 In addition, one recommendation of the ECCG is to use PQ algorithms only in hybrid forms combined with traditional algorithms.
         </t>
         <t>
-For using a PQ signature within BIB results beyond the <xref target="sec-interop-alg-ml">ML-DSA family</xref>, drafts exist for other NIST algorithms FN-DSA <xref target="I-D.ietf-cose-falcon"/> and SLH-DSA <xref target="I-D.ietf-cose-sphincs-plus"/>.
+For using a PQ signature within BIB results beyond the <xref target="sec-cose-algs-ml">ML-DSA family</xref>, drafts exist for other NIST algorithms FN-DSA <xref target="I-D.ietf-cose-falcon"/> and SLH-DSA <xref target="I-D.ietf-cose-sphincs-plus"/>.
 To address PQ/T composite signature needs (see <xref target="sec-threat-sig-strip"/>), a draft exists for using composite construction of signatures and keys <xref target="I-D.ietf-jose-pq-composite-sigs"/> in a way which is compatible with hybrid use in other IETF protocols and related cryptographic libraries.
         </t>
         <t>
@@ -4196,7 +4196,7 @@ d2ff
     <section anchor="sec-example-pkc">
       <name>Example Public Key Certificates</name>
       <t>
-This section contains example public key certificates corresponding to end-entity private keys and identities used in examples of <xref target="sec-example-ops"/> with structure and extensions conforming to the profile of <xref target="sec-pkix-profile"/>.
+This section contains example public key certificates corresponding to end-entity private keys and identities used in examples of <xref target="sec-example-ops"/> with structure and extensions conforming to the profile of <xref target="sec-pkix"/>.
 All of the example certificates contain a validity time interval extending a short amount around the original bundle creation time of the <xref target="fig-ex-primary-block">original bundle</xref>.
       </t>
       <section>
