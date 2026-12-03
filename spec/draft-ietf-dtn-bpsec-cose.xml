@@ -222,7 +222,7 @@ The Default Security Contexts both include a parameter to perform key transport 
 This context uses COSE layering to explicitly convey a key wrapping algorithm code point.
 The explicit wrapping algorithm combined with explicit key identifier makes key misuse easily detectable and avoidable.
           </dd>
-          <dt>Use per-operation wrapping:</dt>
+          <dt>Use per-operation key wrapping:</dt>
           <dd>
 The Default Security Contexts allow key wrapping to occur within a parameter, which applies to all operations of a security block and forces the same content key to be used for all of the operations.
 This context uses key wrapping in a recipient layer within the COSE message of each result, so separate wrapping (or a separate content key) can be applied to each operation of a security block.
