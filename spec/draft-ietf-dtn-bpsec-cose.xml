@@ -195,7 +195,7 @@ These are parameters to the COSE context which allow de-duplicating header param
           </dd>
         </dl>
       </section>
-      <section>
+      <section anchor="sec-intro-defsc">
         <name>Relationship to RFC 9173</name>
         <t>
 This specification does not formally supersede or obsolete the Default Security Contexts (BIB-HMAC-SHA2 and BCB-AES-GCM) <xref target="RFC9173"/> but it does have a functional overlapping of algorithm families and security strengths.
@@ -1023,7 +1023,7 @@ Implementations conforming to this specification <bcp14>SHALL</bcp14> support th
           </t>
           <aside>
             <t>
-The symmetric keyed algorithms here are not a super-set of those available in the Default Security Contexts <xref target="RFC9173"/>, this list includes only those which are CNSAv1 or v2 conformant.
+The symmetric keyed algorithms here are not a super-set of those available in the Default Security Contexts <xref target="RFC9173"/>, see <xref target="sec-intro-defsc"/> for details.
             </t>
           </aside>
           <t>
