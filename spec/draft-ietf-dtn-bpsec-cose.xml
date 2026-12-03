@@ -222,16 +222,30 @@ The Default Security Contexts both include a parameter to perform key transport 
 This context uses COSE layering to explicitly convey a key wrapping algorithm code point.
 The explicit wrapping algorithm combined with explicit key identifier makes key misuse easily detectable and avoidable.
           </dd>
+          <dt>Use per-operation wrapping:</dt>
+          <dd>
+The Default Security Contexts allow key wrapping to occur within a parameter, which applies to all operations of a security block and forces the same content key to be used for all of the operations.
+This context uses key wrapping in a recipient layer within the COSE message of each result, so separate wrapping (or a separate content key) can be applied to each operation of a security block.
+          </dd>
           <dt>Allow key derivation:</dt>
           <dd>
 The Default Security Contexts provide only key wrapping as a way to separate a limited-use content key from a shared symmetric key, for which the wrapped key length is the content key length plus an authentication tag length.
 This context allows a KDF algorithm to be used to derive a content key from a shared key-derivation key (KDK) based on, in part, a salt value.
 It is possible for a deterministic salt to be significantly smaller than a wrapped key.
           </dd>
+          <dt>Allow multiple recipients:</dt>
+          <dd>
+Each <tt>COSE_Mac</tt> or <tt>COSE_Encrypt</tt> message can have multiple recipients, which allows the same integrity or confidentiality operation to include multiple key identifiers or key transport intended for different verifier or acceptor entities.
+          </dd>
+          <dt>Use per-operation AEAD IV:</dt>
+          <dd>
+The BCB-AES-GCM context defined a parameter to carry its IV bytes, which can easily result in reuse of pairs of key-and-IV because the parameter applies to all operations of a security block.
+This context uses IV or Partial IV header parameters contained within the COSE message of each result, so will separate the IV used for each operation of a security block.
+          </dd>
           <dt>Always append AEAD tag:</dt>
           <dd>
 The BCB-AES-GCM context defined a result which allows security sources to optionally separate the AEAD authentication tag from its ciphertext or append the tag to the ciphertext.
-The COSE content encryption algorithms in this context all unconditionally append the authentication tag.
+All content encryption algorithms in this context all unconditionally append the authentication tag.
           </dd>
         </dl>
       </section>
