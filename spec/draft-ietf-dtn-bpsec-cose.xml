@@ -213,7 +213,7 @@ The available SHA Variant code points in <xref section="3.3.1" target="RFC9173"/
           </dd>
           <dt>Require key identifier:</dt>
           <dd>
-The Default Security Contexts do not include parameters or results able to affirmatively identify which key is to be used by a verifier or acceptor.
+The Default Security Contexts do not include parameters or results able to affirmatively identify which shared key is to be used by a verifier or acceptor.
 This context requires that a key identifier be present whenever possible, and uses registered COSE header parameters to convey such identifiers.
           </dd>
           <dt>Make key wrapping algorithm explicit:</dt>
