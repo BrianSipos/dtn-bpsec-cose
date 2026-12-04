@@ -7,6 +7,7 @@ acceptor's
 acceptors
 acknowledgement
 acknowledgements
+ACM
 ACMv
 Adleman
 AEAD
@@ -159,3 +160,5 @@ verifier
 verifiers
 Wireshark
 XPath
+Burak
+Oktenli

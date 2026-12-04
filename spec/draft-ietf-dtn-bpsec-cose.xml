@@ -5,10 +5,10 @@
  <!ENTITY nbhy   "&#8209;">
  <!ENTITY wj     "&#8288;">
 ]>
-<rfc xmlns:xi="http://www.w3.org/2001/XInclude" category="std" consensus="true" docName="draft-ietf-dtn-bpsec-cose-20" ipr="trust200902" sortRefs="false" symRefs="true" submissionType="IETF" tocInclude="true" updates="9172" version="3" xml:lang="en">
+<rfc xmlns:xi="http://www.w3.org/2001/XInclude" category="std" consensus="true" docName="draft-ietf-dtn-bpsec-cose-21" ipr="trust200902" sortRefs="false" symRefs="true" submissionType="IETF" tocInclude="true" updates="9172" version="3" xml:lang="en">
   <front>
     <title abbrev="BPSec COSE">Bundle Protocol Security (BPSec) COSE Context</title>
-    <seriesInfo name="Internet-Draft" value="draft-ietf-dtn-bpsec-cose-20"/>
+    <seriesInfo name="Internet-Draft" value="draft-ietf-dtn-bpsec-cose-21"/>
     <author fullname="Brian Sipos" initials="B." surname="Sipos">
       <organization abbrev="JHU/APL">The Johns Hopkins University Applied Physics Laboratory</organization>
       <address>
@@ -48,7 +48,7 @@ The CBOR Object Signing and Encryption (COSE) specifications <xref target="RFC90
       <t>
 This document defines how to use the algorithms and encodings of COSE within BPSec blocks to apply those algorithms to Bundle security in <xref target="sec-bpsec-context"/>.
 A bare minimum of interoperability algorithms and algorithm parameters is specified by this document in <xref target="sec-cose"/>.
-The focus of the recommended algorithms is to allow BPSec to be used in a Public Key Infrastructure (PKI) as described in <xref target="sec-ops-pkix-env"/> using a certificate profile defined in <xref target="sec-pkix"/>.
+The focus of the recommended algorithms is to allow BPSec to be used in a Public Key Infrastructure (PKI) as described in <xref target="sec-ops-pkix-env"/> using a certificate profile defined in <xref target="sec-pkix"/>, as well as environments where it is necessary to be conformant to US Committee on National Security Systems (CNSS) Commercial National Security Algorithm Suite (CNSA) version 1 <xref target="CNSA1"/> or version 2 <xref target="CNSA2"/> or the European Cybersecurity Certification Group (ECCG) Agreed Cryptographic Mechanisms (ACM) version 2 <xref target="ACM2"/> or version 3 <xref target="ACM3"/>.
       </t>
       <t>
 Examples of specific security operations are provided in <xref target="sec-example-ops"/> to aid in implementation support of the interoperability algorithms of <xref target="sec-cose-algs"/>.
@@ -90,19 +90,19 @@ The following terms are taken from BPSec <xref target="RFC9172"/>.
         <dl>
           <dt>Security Operation:</dt>
           <dd>
-The application of a given security service to a security target block.
+The application of a given security service to a security target block by means of a security context.
 A security operation is implemented by a security block.
+          </dd>
+          <dt>Abstract Security Block (ASB):</dt>
+          <dd>
+The structure of the BTSD content for a bundle integrity block (BIB) and a bundle confidentiality block (BCB).
+The ASB is defined in <xref section="3.6" target="RFC9172"/> with corresponding Concise Data Definition Language (CDDL) rules added in <xref target="sec-cddl-bpsec"/>.
           </dd>
           <dt>Security Context:</dt>
           <dd>
 The set of assumptions, algorithms, configurations, and policies used to implement security services.
 Each BPSec security context is identified by a Context ID code point present in an ASB.
-This document defines the COSE context in <xref target="sec-bpsec-context"/>.
-          </dd>
-          <dt>Abstract Security Block (ASB):</dt>
-          <dd>
-The structure of the block-type-specific data content for a bundle integrity block (BIB) and a bundle confidentiality block (BCB).
-The ASB is defined in <xref section="3.6" target="RFC9172"/> with corresponding Concise Data Definition Language (CDDL) rules added in <xref target="sec-cddl-bpsec"/>.
+This document defines its security context in <xref target="sec-bpsec-context"/>.
           </dd>
           <dt>Target block:</dt>
           <dd>
@@ -111,12 +111,12 @@ The target of an individual security operation, referenced by its block number w
           <dt>Parameter:</dt>
           <dd>
 A context-specific option which applies to all security operations in an ASB.
-This document defines its parameters in <xref target="sec-ASB-parameters"/>.
+This security context defines its parameters in <xref target="sec-ASB-parameters"/>.
           </dd>
           <dt>Result:</dt>
           <dd>
 A context-specific output for a single security operation in an ASB.
-This document defines its results in <xref target="sec-ASB-results"/>.
+This security context defines its results in <xref target="sec-ASB-results"/>.
           </dd>
           <dt>Security Source:</dt>
           <dd>
@@ -148,16 +148,19 @@ Encryption algorithms that provide an authentication check of the contents along
           <dd>
 This is structured data defined by COSE to provide context inputs to integrity operations (MAC and signature) or additional data for confidentiality operations (AEAD encryption).
 A portion of the AAD is provided from outside of the COSE processor as "external AAD" bytes.
+This security context defines its external AAD in <xref target="sec-secctx-aad"/>.
           </dd>
           <dt>Key Derivation Function (KDF) Context:</dt>
           <dd>
 This is structure data defined by COSE to provide context inputs to key derivation functions.
 A portion of the KDF context is provided from outside of the COSE processor as "other" bytes.
+This security context defines its KDF context other data in <xref target="sec-secctx-kdfctx"/>.
           </dd>
           <dt>Header Parameter:</dt>
           <dd>
 A single data item within one of the header maps of a COSE message.
 Each header parameter has a label, identifying it uniquely within the header map, and a value.
+This context makes use of specific header parameters listed in <xref target="sec-cose-hdr"/>.
           </dd>
           <dt>Key Identifier (KID):</dt>
           <dd>
@@ -194,7 +197,7 @@ These are parameters to the COSE context which allow de-duplicating header param
           </dd>
         </dl>
       </section>
-      <section>
+      <section anchor="sec-intro-scope">
         <name>Scope</name>
         <t>
 This document defines a profile of COSE which is tailored for use in BPSec and a method of including full COSE messages within BPSec security blocks.
@@ -236,6 +239,61 @@ The definition for the rule <tt>COSE_CertHash</tt> is taken from COSE X.509 <xre
 The definitions for the rules <tt>eid</tt>, <tt>primary-block</tt>, and <tt>extension-block</tt>, <tt>block-control-flags</tt>, the socket <tt>$extension-block</tt>, and the generic rule <tt>extension-block-use</tt> are taken from BP <xref target="RFC9171"/>.
 The BPSec specification <xref target="RFC9172"/> did not define its extension blocks using CDDL, so a supplementary definition for BPSec is provided in <xref target="sec-cddl-bpsec"/>.
         </t>
+      </section>
+      <section anchor="sec-intro-defsc">
+        <name>Relationship to RFC 9173</name>
+        <t>
+This specification does not formally supersede or obsolete the Default Security Contexts (BIB-HMAC-SHA2 and BCB-AES-GCM) <xref target="RFC9173"/> but it does have a functional overlapping of algorithm families and security strengths.
+This section is meant to be a guide to implementations and deployments as a softer form of deprecation for the Default Security Contexts.
+        </t>
+        <t>
+The area in which there is overlap is solely in the symmetric key algorithms of <xref target="sec-cose-algs-sym"/>.
+Differences between the Default Security Contexts and the capabilities of this context are detailed below.
+As a shorthand, the term "this context" in this section includes both the BPSec definitions of <xref target="sec-bpsec-context"/> as well as the COSE interoperability profile of <xref target="sec-cose"/>.
+        </t>
+        <dl>
+          <dt>Raised minimum strength:</dt>
+          <dd>
+The available SHA Variant code points in <xref section="3.3.1" target="RFC9173"/> and AES Variant code points in <xref section="4.3.2" target="RFC9173"/> include security strengths below the CNSA and ACM minimums, which are excluded from this context.
+The lower strength algorithms are, however, still registered for use by COSE and available to implementations in private use environments which do not need outside interoperability.
+          </dd>
+          <dt>Require key identifier:</dt>
+          <dd>
+The Default Security Contexts do not include parameters or results able to affirmatively identify which shared key is to be used by a verifier or acceptor.
+This context requires that a key identifier be present whenever possible, and uses registered COSE header parameters to convey such identifiers.
+          </dd>
+          <dt>Make key wrapping algorithm explicit:</dt>
+          <dd>
+The Default Security Contexts both include a parameter to perform key transport using the AES-KW algorithm using a shared key-encryption key (KEK) implicitly the same (or greater) strength as the content key being wrapped.
+This context uses COSE layering to explicitly convey a key wrapping algorithm code point.
+The explicit wrapping algorithm combined with explicit key identifier makes key misuse easily detectable and avoidable.
+          </dd>
+          <dt>Use per-operation key wrapping:</dt>
+          <dd>
+The Default Security Contexts allow key wrapping to occur within a parameter, which applies to all operations of a security block and forces the same content key to be used for all of the operations.
+This context uses key wrapping in a recipient layer within the COSE message of each result, so separate wrapping (or a separate content key) can be applied to each operation of a security block.
+          </dd>
+          <dt>Allow key derivation:</dt>
+          <dd>
+The Default Security Contexts provide only key wrapping as a way to separate a limited-use content key from a shared symmetric key, for which the wrapped key length is the content key length plus an authentication tag length.
+This context allows a KDF algorithm to be used to derive a content key from a shared key-derivation key (KDK) based on, in part, a salt value.
+It is possible for a deterministic salt to be significantly smaller than a wrapped key.
+          </dd>
+          <dt>Allow multiple recipients:</dt>
+          <dd>
+Each <tt>COSE_Mac</tt> or <tt>COSE_Encrypt</tt> message can have multiple recipients, which allows the same integrity or confidentiality operation to include multiple key identifiers or key transport intended for different verifier or acceptor entities.
+          </dd>
+          <dt>Use per-operation AEAD IV:</dt>
+          <dd>
+The BCB-AES-GCM context defined a parameter to carry its IV bytes, which can easily result in reuse of pairs of key-and-IV because the parameter applies to all operations of a security block.
+This context uses IV or Partial IV header parameters contained within the COSE message of each result, so will separate the IV used for each operation of a security block.
+          </dd>
+          <dt>Always append AEAD tag:</dt>
+          <dd>
+The BCB-AES-GCM context defined a result which allows security sources to optionally separate the AEAD authentication tag from its ciphertext or append the tag to the ciphertext.
+All content encryption algorithms in this context all unconditionally append the authentication tag.
+          </dd>
+        </dl>
       </section>
     </section>
     <section anchor="sec-bpsec-context">
@@ -406,7 +464,7 @@ Security verifiers and acceptors <bcp14>SHALL</bcp14> handle empty header map pa
           </t>
           <t>
 Security verifiers and acceptors <bcp14>SHALL</bcp14> treat the aggregate of both additional header maps as being present in the <tt>unprotected</tt> header map of the highest-layers of the COSE message of each result in the security block.
-For single-layer messages (<em>i.e.</em>, COSE_Encrypt0, <tt>COSE_Mac0</tt>, and COSE_Sign1) the additional headers apply to the message itself (layer 0) and for other messages the additional headers apply to the final recipients or signers.
+For single-layer messages (<em>i.e.</em>, <tt>COSE_Encrypt0</tt>, <tt>COSE_Mac0</tt>, and <tt>COSE_Sign1</tt>) the additional headers apply to the message itself (layer 0) and for other messages the additional headers apply to the final recipients or signers.
 If the same header label is present in a additional header map and a COSE layer's headers the item in the result header <bcp14>SHALL</bcp14> take precedence (<em>i.e.</em>, the additional header items are added only if they are not already present in a layer's header).
           </t>
           <t>
@@ -646,7 +704,7 @@ Security verifiers and acceptors <bcp14>SHALL NOT</bcp14> assume that the size o
           </t>
           <t>
 Each confidentiality result <bcp14>SHALL</bcp14> use the <em>detached</em> ciphertext form with <tt>null</tt> ciphertext value.
-The confidentiality result for <tt>COSE_Encrypt</tt> and COSE_Encrypt0 messages are computed by the procedure in <xref section="5.3" target="RFC9052"/>.
+The confidentiality result for <tt>COSE_Encrypt</tt> and <tt>COSE_Encrypt0</tt> messages are computed by the procedure in <xref section="5.3" target="RFC9052"/>.
           </t>
           <t>
 The COSE "externally supplied data from the application" used for an encryption result (see <xref section="5.3" target="RFC9052"/>) <bcp14>SHALL</bcp14> be the encoded data defined in <xref target="sec-secctx-aad"/>.
@@ -966,11 +1024,11 @@ It also does not address post-quantum (PQ) algorithms which have been published 
 The full set of code points available is managed by IANA in the "COSE algorithms" registry <xref target="IANA-COSE"/>.
         </t>
         <t>
-Each algorithm in this profile is marked as being conformant to US Committee on National Security Systems (CNSS) Commercial National Security Algorithm Suite version 1 "CNSAv1" <xref target="CNSA1"/> or version 2 "CNSAv2" <xref target="CNSA2"/> or the European Cybersecurity Certification Group (ECCG) Agreed Cryptographic Mechanisms version 2 "ACMv2" <xref target="ACM2"/> to aid in further narrowing of network-specific profiles and implementations.
+Each algorithm in this profile is marked as being conformant to US CNSS CNSA version 1 "CNSAv1" <xref target="CNSA1"/> or version 2 "CNSAv2" <xref target="CNSA2"/> or recommended by the ECCG ACM version 2 "ACMv2" <xref target="ACM2"/> or version 3 "ACMv3" <xref target="ACM3"/> to aid in further narrowing of network-specific profiles and implementations.
 All of these algorithms in this profile are approved by US NIST FIPS 140-3 <xref target="NIST-FIPS-140"/>, however FIPS 140 certification involves review of software and hardware design and implementation detail outside the scope of this document.
         </t>
         <t>
-The threshold for minimum security strength to be included in this interoperability minimum is roughly equivalent to CNSAv1, ACMv2, and the CCSDS Space Data Link Security rationale green book <xref target="CCSDS-SDLS"/>.
+The threshold for minimum security strength to be included in this interoperability minimum is roughly equivalent to CNSAv1, ACMv2, and the CCSDS Cryptographic Algorithms blue book <xref target="CCSDS-CCA"/>.
 The breadth of algorithm variety is intended to cover many different current use cases beyond simple symmetric key security and be compatible with current PKIX mechanisms and strategies.
         </t>
         <section>
@@ -1006,12 +1064,12 @@ Implementations conforming to this specification <bcp14>SHALL</bcp14> support th
               <tr>
                 <td>SHA-384</td>
                 <td>-43</td>
-                <td>CNSAv1 and v2, ACMv2</td>
+                <td>CNSAv1 and v2, ACMv2 and v3</td>
               </tr>
               <tr>
                 <td>SHA-512</td>
                 <td>-44</td>
-                <td>CNSAv2, ACMv2</td>
+                <td>CNSAv2, ACMv2 and v3</td>
               </tr>
             </tbody>
           </table>
@@ -1021,14 +1079,14 @@ The SHA-256 hash algorithm is the interoperability minimum support for both cert
 The truncated algorithms are useful for certificate filtering using shorter thumbprints, so are included here even though they fall below the CNSAv1 and ACMv2 minimum strength for protecting data.
           </t>
         </section>
-        <section>
+        <section anchor="sec-cose-algs-sym">
           <name>Symmetric Algorithms</name>
           <t>
 Implementations conforming to this specification <bcp14>SHALL</bcp14> support the symmetric keyed algorithms in <xref target="tab-cose-algs-sym"/>.
           </t>
           <aside>
             <t>
-The symmetric keyed algorithms here are not a super-set of those available in the BPSec default security contexts, this list includes only those which are CNSAv1 or v2 conformant.
+The symmetric keyed algorithms here are not a super-set of those available in the Default Security Contexts, see <xref target="sec-intro-defsc"/> for details.
             </t>
           </aside>
           <t>
@@ -1051,28 +1109,28 @@ The "direct" algorithm is really just a recipient placeholder to allow using a c
                 <td>0</td>
                 <td>HMAC 384/384</td>
                 <td>6</td>
-                <td>CNSAv1 and v2, ACMv2</td>
+                <td>CNSAv1 and v2, ACMv2 and v3</td>
               </tr>
               <tr>
                 <td>Integrity</td>
                 <td>0</td>
                 <td>HMAC 512/512</td>
                 <td>7</td>
-                <td>CNSAv2, ACMv2</td>
+                <td>CNSAv2, ACMv2 and v3</td>
               </tr>
               <tr>
                 <td>Confidentiality</td>
                 <td>0</td>
                 <td>A256GCM</td>
                 <td>3</td>
-                <td>CNSAv1 and v2, ACMv2</td>
+                <td>CNSAv1 and v2, ACMv2 and v3</td>
               </tr>
               <tr>
                 <td>Integrity or Confidentiality</td>
                 <td>1</td>
                 <td>A256KW</td>
                 <td>-5</td>
-                <td>CNSAv1 and v2, ACMv2</td>
+                <td>CNSAv1 and v2, ACMv2 and v3</td>
               </tr>
               <tr>
                 <td>Integrity or Confidentiality</td>
@@ -1086,13 +1144,13 @@ The "direct" algorithm is really just a recipient placeholder to allow using a c
                 <td>1</td>
                 <td>direct+HKDF-SHA-512</td>
                 <td>-11</td>
-                <td>CNSAv1 and v2, ACMv2</td>
+                <td>CNSAv1 and v2, ACMv2 and v3</td>
               </tr>
             </tbody>
           </table>
           <t>
 When generating a BIB result from a symmetric content key, sources <bcp14>SHALL</bcp14> use a <tt>COSE_Mac0</tt> message or a <tt>COSE_Mac</tt> with a direct recipient.
-When generating a BIB result from one or more symmetric key-encryption key (KEK) or key-derivation key (KDK), sources <bcp14>SHALL</bcp14> use a <tt>COSE_Mac</tt> message with recipient(s) containing an indirect (wrapped or derived) CEK.
+When generating a BIB result from one or more symmetric KEK or KDK, sources <bcp14>SHALL</bcp14> use a <tt>COSE_Mac</tt> message with recipient(s) containing an indirect (wrapped or derived) CEK.
           </t>
           <t>
 The key length used for HMAC algorithms <bcp14>SHALL</bcp14> be equal to the hash function output length.
@@ -1282,14 +1340,14 @@ Implementations conforming to this specification <bcp14>SHALL</bcp14> support th
                 <td>0 or 1</td>
                 <td>ML-DSA-65</td>
                 <td>-49</td>
-                <td>ACMv2</td>
+                <td>ACMv2 and v3</td>
               </tr>
               <tr>
                 <td>Integrity</td>
                 <td>0 or 1</td>
                 <td>ML-DSA-87</td>
                 <td>-50</td>
-                <td>CNSAv2, ACMv2</td>
+                <td>CNSAv2, ACMv2 and v3</td>
               </tr>
             </tbody>
           </table>
@@ -2150,7 +2208,7 @@ The use of logging enhances diagnostics for failing security configurations.
 This section is non-normative and not part of the current profile in <xref target="sec-cose"/> because the referenced internet drafts do not yet make permanent registrations in the COSE algorithms registry.
         </t>
         <t>
-For the case of vulnerability to a cryptographically relevant quantum computer (CRQC), algorithms for signing and key encapsulation have been published by NIST and identified by CNSS <xref target="CNSA2"/> and ECCG <xref target="ACM2"/>.
+For the case of vulnerability to a cryptographically relevant quantum computer (CRQC), algorithms for signing and key encapsulation have been published by NIST and identified by CNSS <xref target="CNSA2"/> and ECCG <xref target="ACM2"/> <xref target="ACM3"/>.
 In addition, one recommendation of the ECCG is to use PQ algorithms only in hybrid forms combined with traditional algorithms.
         </t>
         <t>
@@ -2289,7 +2347,7 @@ The value range is a bit position within an unsigned 64-bit integer.
   </middle>
   <back>
     <displayreference target="CCSDS-IGCA" to="IGCA"/>
-    <displayreference target="CCSDS-SDLS" to="SDLS"/>
+    <displayreference target="CCSDS-CCA" to="CCA"/>
     <displayreference target="NIST-FIPS-140" to="FIPS-140"/>
     <displayreference target="NIST-SP800-57" to="SP800-57"/>
     <!-- Include references per https://authors.ietf.org/references-in-rfcxml -->
@@ -2392,14 +2450,14 @@ The value range is a bit position within an unsigned 64-bit integer.
             <date month="December" year="2024"/>
           </front>
         </reference>
-        <reference anchor="CCSDS-SDLS" target="https://public.ccsds.org/Pubs/350x5g2.pdf">
+        <reference anchor="CCSDS-CCA" target="https://ccsds.org/publications/allpubs/entry/3128/">
           <front>
-            <title>Space Data Link Security Protocol - Summary of Concept and Rationale</title>
-            <seriesInfo name="CCSDS" value="350.5-G-2"/>
+            <title>CCSDS Cryptographic Algorithms</title>
+            <seriesInfo name="CCSDS" value="352.0-B-2"/>
             <author>
               <organization>Consultative Committee for Space Data Systems</organization>
             </author>
-            <date month="January" year="2024"/>
+            <date month="August" year="2019"/>
           </front>
         </reference>
         <reference anchor="CNSA1" target="">
@@ -2429,6 +2487,15 @@ The value range is a bit position within an unsigned 64-bit integer.
               <organization>European Cybersecurity Certification Group</organization>
             </author>
             <date month="April" year="2025"/>
+          </front>
+        </reference>
+        <reference anchor="ACM3" target="">
+          <front>
+            <title>Agreed Cryptographic Mechanisms</title>
+            <author>
+              <organization>European Cybersecurity Certification Group</organization>
+            </author>
+            <date month="December" year="2026"/>
           </front>
         </reference>
         <xi:include href="https://xml2rfc.tools.ietf.org/public/rfc/bibxml/reference.RFC.3279.xml"/>
@@ -3044,7 +3111,7 @@ The final bundle is encoded as the following 149 octets in base-16:
       <section anchor="sec-example-ops-encrypt-sym-kw">
         <name>Symmetric Key COSE_Encrypt with Key Wrap</name>
         <t>
-This is an example of an encryption with a random CEK and an explicit key-encryption key (KEK) identified by a "kid".
+This is an example of an encryption with a random CEK and an explicit KEK identified by a "kid".
 The keys used are shown in <xref target="fig-ex-encrypt-sym-kw-keys"/>.
         </t>
         <figure anchor="fig-ex-encrypt-sym-kw-keys">
@@ -4530,7 +4597,7 @@ bpsec-context-use<ContextId, ParamPair, ResultPair> = [
       <name>Acknowledgments</name>
       <t>
 Thanks to Lars Baumgaertner and Lukas Holst of the European Space Agency (ESA) for prototyping feedback.
-Thanks to David Koisser of SANCTUARY Systems GmbH, Rick Taylor of Aalyria Technologies, and Leonardo Babun of JHU/APL for specification review and feedback.
+Thanks to David Koisser of SANCTUARY Systems GmbH, Rick Taylor of Aalyria Technologies, Leonardo Babun of JHU/APL, and Burak Oktenli for specification review and feedback.
       </t>
     </section>
     <section removeInRFC="true" numbered="false">
