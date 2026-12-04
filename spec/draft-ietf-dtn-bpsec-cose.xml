@@ -773,7 +773,7 @@ Within that structure the following items are specialized for this BPSec context
           </t>
           <aside>
             <t>
-For the interoperability algorithms of <xref target="sec-cose-algs"/> the only algorithms which use KDF context are direct+HKDF and the all variations of the ECDH family.
+For the interoperability algorithms of <xref target="sec-cose-algs"/> the ones which use this KDF context are direct+HKDF and all variations of the ECDH family.
             </t>
           </aside>
           <t>
