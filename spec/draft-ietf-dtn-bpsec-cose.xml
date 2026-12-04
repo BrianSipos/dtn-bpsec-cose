@@ -645,7 +645,7 @@ Because COSE encryption with AEAD appends the authentication tag with the cipher
 Security verifiers and acceptors <bcp14>SHALL NOT</bcp14> assume that the size of the plaintext is the same as the size of the ciphertext.
           </t>
           <t>
-Each confidentiality result <bcp14>SHALL</bcp14> use the <em>detached</em> payload form with <tt>null</tt> payload value.
+Each confidentiality result <bcp14>SHALL</bcp14> use the <em>detached</em> ciphertext form with <tt>null</tt> ciphertext value.
 The confidentiality result for <tt>COSE_Encrypt</tt> and COSE_Encrypt0 messages are computed by the procedure in <xref section="5.3" target="RFC9052"/>.
           </t>
           <t>
