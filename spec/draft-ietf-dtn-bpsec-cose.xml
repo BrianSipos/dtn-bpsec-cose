@@ -90,19 +90,19 @@ The following terms are taken from BPSec <xref target="RFC9172"/>.
         <dl>
           <dt>Security Operation:</dt>
           <dd>
-The application of a given security service to a security target block.
+The application of a given security service to a security target block by means of a security context.
 A security operation is implemented by a security block.
+          </dd>
+          <dt>Abstract Security Block (ASB):</dt>
+          <dd>
+The structure of the BTSD content for a bundle integrity block (BIB) and a bundle confidentiality block (BCB).
+The ASB is defined in <xref section="3.6" target="RFC9172"/> with corresponding Concise Data Definition Language (CDDL) rules added in <xref target="sec-cddl-bpsec"/>.
           </dd>
           <dt>Security Context:</dt>
           <dd>
 The set of assumptions, algorithms, configurations, and policies used to implement security services.
 Each BPSec security context is identified by a Context ID code point present in an ASB.
-This document defines the COSE context in <xref target="sec-bpsec-context"/>.
-          </dd>
-          <dt>Abstract Security Block (ASB):</dt>
-          <dd>
-The structure of the block-type-specific data content for a bundle integrity block (BIB) and a bundle confidentiality block (BCB).
-The ASB is defined in <xref section="3.6" target="RFC9172"/> with corresponding Concise Data Definition Language (CDDL) rules added in <xref target="sec-cddl-bpsec"/>.
+This document defines its security context in <xref target="sec-bpsec-context"/>.
           </dd>
           <dt>Target block:</dt>
           <dd>
@@ -111,12 +111,12 @@ The target of an individual security operation, referenced by its block number w
           <dt>Parameter:</dt>
           <dd>
 A context-specific option which applies to all security operations in an ASB.
-This document defines its parameters in <xref target="sec-ASB-parameters"/>.
+This security context defines its parameters in <xref target="sec-ASB-parameters"/>.
           </dd>
           <dt>Result:</dt>
           <dd>
 A context-specific output for a single security operation in an ASB.
-This document defines its results in <xref target="sec-ASB-results"/>.
+This security context defines its results in <xref target="sec-ASB-results"/>.
           </dd>
           <dt>Security Source:</dt>
           <dd>
@@ -148,16 +148,19 @@ Encryption algorithms that provide an authentication check of the contents along
           <dd>
 This is structured data defined by COSE to provide context inputs to integrity operations (MAC and signature) or additional data for confidentiality operations (AEAD encryption).
 A portion of the AAD is provided from outside of the COSE processor as "external AAD" bytes.
+This security context defines its external AAD in <xref target="sec-secctx-aad"/>.
           </dd>
           <dt>Key Derivation Function (KDF) Context:</dt>
           <dd>
 This is structure data defined by COSE to provide context inputs to key derivation functions.
 A portion of the KDF context is provided from outside of the COSE processor as "other" bytes.
+This security context defines its KDF context other data in <xref target="sec-secctx-kdfctx"/>.
           </dd>
           <dt>Header Parameter:</dt>
           <dd>
 A single data item within one of the header maps of a COSE message.
 Each header parameter has a label, identifying it uniquely within the header map, and a value.
+This context makes use of specific header parameters listed in <xref target="sec-cose-hdr"/>.
           </dd>
           <dt>Key Identifier (KID):</dt>
           <dd>
