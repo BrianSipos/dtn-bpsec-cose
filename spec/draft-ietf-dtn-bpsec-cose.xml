@@ -601,7 +601,7 @@ The integrity result for <tt>COSE_Mac</tt> and <tt>COSE_Mac0</tt> messages are c
 The integrity result for <tt>COSE_Sign</tt> and <tt>COSE_Sign1</tt> messages are computed by the procedure in <xref section="4.4" target="RFC9052"/>.
           </t>
           <t>
-The COSE "externally supplied data from the application" used for a signature result (see <xref section="4.4" target="RFC9052"/>) or MAC result (see <xref section="" target="RFC9052"/>) <bcp14>SHALL</bcp14> be the encoded data defined in <xref target="sec-secctx-aad"/>.
+The COSE "externally supplied data from the application" used for a signature result (see <xref section="4.4" target="RFC9052"/>) or MAC result (see <xref section="6.3" target="RFC9052"/>) <bcp14>SHALL</bcp14> be the encoded data defined in <xref target="sec-secctx-aad"/>.
 The COSE payload used for a signature or MAC result <bcp14>SHALL</bcp14> be one of the following:
 the encoded form of the primary block if the target is the primary block (block number zero), or
 the BTSD content of the target if the target is not the primary block (block number non-zero).
