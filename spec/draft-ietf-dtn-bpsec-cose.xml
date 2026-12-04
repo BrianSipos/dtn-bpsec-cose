@@ -254,7 +254,8 @@ As a shorthand, the term "this context" in this section includes both the BPSec 
         <dl>
           <dt>Raised minimum strength:</dt>
           <dd>
-The available SHA Variant code points in <xref section="3.3.1" target="RFC9173"/> and AES Variant code points in <xref section="4.3.2" target="RFC9173"/> include security strengths below the CNSA and ACM minimums, which are excluded from this profile.
+The available SHA Variant code points in <xref section="3.3.1" target="RFC9173"/> and AES Variant code points in <xref section="4.3.2" target="RFC9173"/> include security strengths below the CNSA and ACM minimums, which are excluded from this context.
+The lower strength algorithms are, however, still registered for use by COSE and available to implementations in private use environments which do not need outside interoperability.
           </dd>
           <dt>Require key identifier:</dt>
           <dd>
