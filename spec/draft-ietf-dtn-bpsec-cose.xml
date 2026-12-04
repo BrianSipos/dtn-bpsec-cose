@@ -2336,7 +2336,22 @@ The value range is a bit position within an unsigned 64-bit integer.
               <td>[This specification]</td>
             </tr>
             <tr>
-              <td>2-64</td>
+              <td>2-13</td>
+              <td>Unassigned</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>14</td>
+              <td>Reserved for Experimental Use</td>
+              <td>[This specification]</td>
+            </tr>
+            <tr>
+              <td>15</td>
+              <td>Reserved for Private Use</td>
+              <td>[This specification]</td>
+            </tr>
+            <tr>
+              <td>16-63</td>
               <td>Unassigned</td>
               <td></td>
             </tr>
