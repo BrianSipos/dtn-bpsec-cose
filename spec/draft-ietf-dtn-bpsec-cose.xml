@@ -463,7 +463,7 @@ Security verifiers and acceptors <bcp14>SHALL</bcp14> handle empty header map pa
           </t>
           <t>
 Security verifiers and acceptors <bcp14>SHALL</bcp14> treat the aggregate of both additional header maps as being present in the <tt>unprotected</tt> header map of the highest-layers of the COSE message of each result in the security block.
-For single-layer messages (<em>i.e.</em>, COSE_Encrypt0, <tt>COSE_Mac0</tt>, and COSE_Sign1) the additional headers apply to the message itself (layer 0) and for other messages the additional headers apply to the final recipients or signers.
+For single-layer messages (<em>i.e.</em>, <tt>COSE_Encrypt0</tt>, <tt>COSE_Mac0</tt>, and <tt>COSE_Sign1</tt>) the additional headers apply to the message itself (layer 0) and for other messages the additional headers apply to the final recipients or signers.
 If the same header label is present in a additional header map and a COSE layer's headers the item in the result header <bcp14>SHALL</bcp14> take precedence (<em>i.e.</em>, the additional header items are added only if they are not already present in a layer's header).
           </t>
           <t>
@@ -703,7 +703,7 @@ Security verifiers and acceptors <bcp14>SHALL NOT</bcp14> assume that the size o
           </t>
           <t>
 Each confidentiality result <bcp14>SHALL</bcp14> use the <em>detached</em> ciphertext form with <tt>null</tt> ciphertext value.
-The confidentiality result for <tt>COSE_Encrypt</tt> and COSE_Encrypt0 messages are computed by the procedure in <xref section="5.3" target="RFC9052"/>.
+The confidentiality result for <tt>COSE_Encrypt</tt> and <tt>COSE_Encrypt0</tt> messages are computed by the procedure in <xref section="5.3" target="RFC9052"/>.
           </t>
           <t>
 The COSE "externally supplied data from the application" used for an encryption result (see <xref section="5.3" target="RFC9052"/>) <bcp14>SHALL</bcp14> be the encoded data defined in <xref target="sec-secctx-aad"/>.
