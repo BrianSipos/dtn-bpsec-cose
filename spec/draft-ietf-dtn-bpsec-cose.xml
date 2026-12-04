@@ -48,117 +48,105 @@ The CBOR Object Signing and Encryption (COSE) specifications <xref target="RFC90
       <t>
 This document defines how to use the algorithms and encodings of COSE within BPSec blocks to apply those algorithms to Bundle security in <xref target="sec-bpsec-context"/>.
 A bare minimum of interoperability algorithms and algorithm parameters is specified by this document in <xref target="sec-cose"/>.
-The focus of the recommended algorithms is to allow BPSec to be used in a Public Key Infrastructure (PKI) as described in <xref target="sec-pkix-env"/> using a certificate profile defined in <xref target="sec-pkix"/>, as well as environments where it is necessary to be conformant to US Committee on National Security Systems (CNSS) Commercial National Security Algorithm Suite (CNSA) version 1 <xref target="CNSA1"/> or version 2 <xref target="CNSA2"/> or the European Cybersecurity Certification Group (ECCG) Agreed Cryptographic Mechanisms (ACM) version 2 <xref target="ACM2"/> or version 3 <xref target="ACM3"/>.
+The focus of the recommended algorithms is to allow BPSec to be used in a Public Key Infrastructure (PKI) as described in <xref target="sec-ops-pkix-env"/> using a certificate profile defined in <xref target="sec-pkix"/>, as well as environments where it is necessary to be conformant to US Committee on National Security Systems (CNSS) Commercial National Security Algorithm Suite (CNSA) version 1 <xref target="CNSA1"/> or version 2 <xref target="CNSA2"/> or the European Cybersecurity Certification Group (ECCG) Agreed Cryptographic Mechanisms (ACM) version 2 <xref target="ACM2"/> or version 3 <xref target="ACM3"/>.
       </t>
       <t>
 Examples of specific security operations are provided in <xref target="sec-example-ops"/> to aid in implementation support of the interoperability algorithms of <xref target="sec-cose-algs"/>.
 Examples of public key certificates are provided in <xref target="sec-example-pkc"/> which are compatible with the profile in <xref target="sec-pkix"/> and specific corresponding algorithms.
       </t>
       <section>
-        <name>Scope</name>
-        <t>
-This document defines a profile of COSE which is tailored for use in BPSec and a method of including full COSE messages within BPSec security blocks.
-This document does not address:
-        </t>
-        <ul spacing="normal">
-          <li>
-Policies or mechanisms for issuing Public Key Infrastructure Using X.509 (PKIX) certificates; provisioning, deploying, or accessing certificates and private keys; deploying or accessing certificate revocation lists (CRLs); or configuring security parameters on an individual entity or across a network.
-          </li>
-          <li>
-Uses of COSE beyond the profile defined in this document.
-          </li>
-          <li>
-How those COSE algorithms are intended to be used within a larger security context.
-Many header parameters used by COSE (e.g., key identifiers) depend on the network environment and security policy related to that environment.
-          </li>
-        </ul>
-      </section>
-      <section anchor="sec-pkix-env">
-        <name>PKIX Environments and CA Policy</name>
-        <t>
-This specification gives requirements about how to use PKIX certificates issued by a Certificate Authority (CA), but does not define any mechanisms for how those certificates come to be.
-        </t>
-        <t>
-To support the PKIX uses defined in this document, the CA(s) issuing certificates for BP nodes are aware of the end use of the certificate, have a mechanism for verifying ownership of a Node ID, and are issuing certificates directly for that Node ID.
-BPSec security verifiers and acceptors authenticate the Node ID of security sources when verifying integrity (see <xref target="sec-context-auth"/>) using a public key provided by a PKIX certificate (see <xref target="sec-context-auth"/>) following the certificate profile of <xref target="sec-pkix"/>.
-        </t>
-      </section>
-      <section>
-        <name>Use of CDDL</name>
-        <t>
-This document defines CBOR structure using the Concise Data Definition Language (CDDL) of <xref target="RFC8610"/>.
-The entire CDDL structure can be extracted from the XML version of this document using the XPath expression:
-        </t>
-        <sourcecode>'//sourcecode[@type="cddl"]'</sourcecode>
-        <t>
-The following initial fragment defines the top-level rules of this document's CDDL, including the ASB data structure with its parameter/result sockets and rules needed for validating the example CBOR content.
-        </t>
-        <sourcecode type="cddl">
-start = bpsec-cose-asb /
-  primary-block / extension-block /
-  external_aad / COSE_KDF_Context /
-  MAC_structure / Sig_structure / Enc_structure / COSE_KeySet
-        </sourcecode>
-        <t>
-The definitions for the rules <tt>MAC_structure</tt>, <tt>Sig_structure</tt>, <tt>Enc_structure</tt>, and <tt>COSE_KeySet</tt> are taken from COSE <xref target="RFC9052"/>.
-The definition for the rule <tt>COSE_CertHash</tt> is taken from COSE X.509 <xref target="RFC9360"/>.
-The definitions for the rules <tt>eid</tt>, <tt>primary-block</tt>, and <tt>extension-block</tt>, <tt>block-control-flags</tt>, the socket <tt>$extension-block</tt>, and the generic rule <tt>extension-block-use</tt> are taken from BP <xref target="RFC9171"/>.
-The BPSec specification <xref target="RFC9172"/> did not define its extension blocks using CDDL, so a supplementary definition for BPSec is provided in <xref target="sec-cddl-bpsec"/>.
-        </t>
-      </section>
-      <section>
         <name>Terminology</name>
         <t>
 The key words "<bcp14>MUST</bcp14>", "<bcp14>MUST NOT</bcp14>", "<bcp14>REQUIRED</bcp14>", "<bcp14>SHALL</bcp14>", "<bcp14>SHALL NOT</bcp14>", "<bcp14>SHOULD</bcp14>", "<bcp14>SHOULD NOT</bcp14>", "<bcp14>RECOMMENDED</bcp14>", "<bcp14>NOT RECOMMENDED</bcp14>", "<bcp14>MAY</bcp14>", and "<bcp14>OPTIONAL</bcp14>" in this document are to be interpreted as described in BCP 14 <xref target="RFC2119"/> <xref target="RFC8174"/> when, and only when, they appear in all capitals, as shown here.
         </t>
+        <t>
+The following terms are taken from Bundle Protocol <xref target="RFC9171"/>.
+        </t>
+        <dl>
+          <dt>Bundle:</dt>
+          <dd>
+This is the logical construct embodied by the encoded PDU of the Bundle Protocol.
+          </dd>
+          <dt>Primary block:</dt>
+          <dd>
+This is the mandatory first block of a bundle which contains data about the bundle itself (such as its source and destination).
+          </dd>
+          <dt>Canonical block:</dt>
+          <dd>
+The common structure for all non-primary blocks of a bundle, including a block type and unique block number.
+The mandatory last block of a bundle is required to have a block type code point 1, indicating the payload of the bundle.
+All other blocks between the primary and payload are extension blocks.
+          </dd>
+          <dt>Block-type-specific data (BTSD):</dt>
+          <dd>
+This is a field within each canonical block structure containing the specific data of the block.
+Other fields of the canonical block are metadata.
+The "BTSD content" is the byte string contained within the BTSD field.
+          </dd>
+        </dl>
         <t>
 The following terms are taken from BPSec <xref target="RFC9172"/>.
         </t>
         <dl>
           <dt>Security Operation:</dt>
           <dd>
-The application of a given security service to a security target.
+The application of a given security service to a security target block.
 A security operation is implemented by a security block.
           </dd>
           <dt>Security Context:</dt>
           <dd>
 The set of assumptions, algorithms, configurations, and policies used to implement security services.
-Each BPSec security context is identified by a code point present in an ASB.
+Each BPSec security context is identified by a Context ID code point present in an ASB.
+This document defines the COSE context in <xref target="sec-bpsec-context"/>.
           </dd>
           <dt>Abstract Security Block (ASB):</dt>
           <dd>
 The structure of the block-type-specific data content for a bundle integrity block (BIB) and a bundle confidentiality block (BCB).
+The ASB is defined in <xref section="3.6" target="RFC9172"/> with corresponding Concise Data Definition Language (CDDL) rules added in <xref target="sec-cddl-bpsec"/>.
           </dd>
-          <dt>(Security) Parameter:</dt>
+          <dt>Target block:</dt>
+          <dd>
+The target of an individual security operation, referenced by its block number which is unique within the containing bundle.
+          </dd>
+          <dt>Parameter:</dt>
           <dd>
 A context-specific option which applies to all security operations in an ASB.
+This document defines its parameters in <xref target="sec-ASB-parameters"/>.
           </dd>
-          <dt>(Security) Result:</dt>
+          <dt>Result:</dt>
           <dd>
 A context-specific output for a single security operation in an ASB.
+This document defines its results in <xref target="sec-ASB-results"/>.
           </dd>
           <dt>Security Source:</dt>
           <dd>
 A BPA that adds a security block to a bundle.
+A security source is identified by a Security Source EID present in an ASB.
           </dd>
           <dt>Security Acceptor:</dt>
           <dd>
 A BPA that processes and dispositions one or more security blocks in a bundle.
 Security acceptors act as the endpoint of a security service represented in a security block.
+Acceptor nodes are determined by policy and not identified in an ASB.
           </dd>
           <dt>Security Verifier:</dt>
           <dd>
 A BPA that verifies the data integrity of one or more security blocks in a bundle.
 Unlike security acceptors, security verifiers do not act as the endpoint of a security service, and they do not remove verified security blocks
+Verifier nodes are determined by policy and not identified in an ASB.
           </dd>
         </dl>
         <t>
 The following terms are taken from COSE <xref target="RFC9052"/> <xref target="RFC9053"/>.
         </t>
         <dl>
+          <dt>Authenticated Encryption with Associated Data (AEAD):</dt>
+          <dd>
+Encryption algorithms that provide an authentication check of the contents along with the encryption service and also allow associated data that is not part of the encrypted body to be included in the authentication service.
+          </dd>
           <dt>Additional Authenticated Data (AAD):</dt>
           <dd>
-This is structured data defined by COSE to provide context inputs to integrity operations (signing or MAC) or additional data for confidentiality operations (encryption).
+This is structured data defined by COSE to provide context inputs to integrity operations (MAC and signature) or additional data for confidentiality operations (AEAD encryption).
 A portion of the AAD is provided from outside of the COSE processor as "external AAD" bytes.
           </dd>
           <dt>Key Derivation Function (KDF) Context:</dt>
@@ -166,13 +154,24 @@ A portion of the AAD is provided from outside of the COSE processor as "external
 This is structure data defined by COSE to provide context inputs to key derivation functions.
 A portion of the KDF context is provided from outside of the COSE processor as "other" bytes.
           </dd>
+          <dt>Header Parameter:</dt>
+          <dd>
+A single data item within one of the header maps of a COSE message.
+Each header parameter has a label, identifying it uniquely within the header map, and a value.
+          </dd>
           <dt>Key Identifier (KID):</dt>
           <dd>
-A general purpose correlator for key material stored outside of COSE messages and referenced from within COSE messages.
+A general purpose correlator for key material stored outside of COSE messages and referenced from within COSE messages by a header parameter.
           </dd>
           <dt>Initialization Vector (IV):</dt>
           <dd>
 An input to authenticated encryption algorithms separate from the secret key, plaintext/ciphertext, or AAD.
+IV values are present directly or derived from a header parameter.
+          </dd>
+          <dt>Detached content:</dt>
+          <dd>
+A sentinel <tt>null</tt> value is used for the "payload" or "ciphertext" field of a COSE message to indicate that the actual data is elsewhere.
+For this BPSec context the actual data is the BTSD content of the target block of the security operation.
           </dd>
         </dl>
         <t>
@@ -194,6 +193,49 @@ A middlebox which is not a participating node can alter a bundle in ways which a
 These are parameters to the COSE context which allow de-duplicating header parameters from COSE messages in an ASB (see <xref target="sec-ASB-param-additional"/> and <xref target="sec-ops-additional-hdrs"/>).
           </dd>
         </dl>
+      </section>
+      <section anchor="sec-intro-scope">
+        <name>Scope</name>
+        <t>
+This document defines a profile of COSE which is tailored for use in BPSec and a method of including full COSE messages within BPSec security blocks.
+This document does not address:
+        </t>
+        <ul spacing="normal">
+          <li>
+Mechanisms for issuing Public Key Infrastructure Using X.509 (PKIX) certificates; provisioning, deploying, or accessing certificates and private keys; deploying or accessing certificate revocation lists (CRLs); or configuring security parameters on an individual entity or across a network.
+          </li>
+          <li>
+Uses of COSE beyond the profile defined in this document.
+Security entities can use COSE header parameters and algorithm code points not present in this profile for private use.
+          </li>
+          <li>
+How those COSE algorithms are intended to be used within a larger security context.
+Many header parameters used by COSE (<em>e.g.</em>, key identifiers) depend on the network environment and security policy related to that environment.
+          </li>
+        </ul>
+      </section>
+      <section>
+        <name>Use of CDDL</name>
+        <t>
+This document defines CBOR structure using the CDDL of <xref target="RFC8610"/>.
+The entire CDDL structure can be extracted from the XML version of this document using the XPath expression:
+        </t>
+        <sourcecode>'//sourcecode[@type="cddl"]'</sourcecode>
+        <t>
+The following initial fragment defines the top-level rules of this document's CDDL, including the ASB data structure with its parameter/result sockets and rules needed for validating the example CBOR content.
+        </t>
+        <sourcecode type="cddl">
+start = bpsec-cose-asb /
+  primary-block / extension-block /
+  external_aad / COSE_KDF_Context /
+  MAC_structure / Sig_structure / Enc_structure / COSE_KeySet
+        </sourcecode>
+        <t>
+The definitions for the rules <tt>MAC_structure</tt>, <tt>Sig_structure</tt>, <tt>Enc_structure</tt>, and <tt>COSE_KeySet</tt> are taken from COSE <xref target="RFC9052"/>.
+The definition for the rule <tt>COSE_CertHash</tt> is taken from COSE X.509 <xref target="RFC9360"/>.
+The definitions for the rules <tt>eid</tt>, <tt>primary-block</tt>, and <tt>extension-block</tt>, <tt>block-control-flags</tt>, the socket <tt>$extension-block</tt>, and the generic rule <tt>extension-block-use</tt> are taken from BP <xref target="RFC9171"/>.
+The BPSec specification <xref target="RFC9172"/> did not define its extension blocks using CDDL, so a supplementary definition for BPSec is provided in <xref target="sec-cddl-bpsec"/>.
+        </t>
       </section>
       <section anchor="sec-intro-defsc">
         <name>Relationship to RFC 9173</name>
@@ -255,9 +297,10 @@ All content encryption algorithms in this context all unconditionally append the
       <t>
 This document specifies a single security context for use in both BPSec integrity and confidentiality blocks.
 This is done to save code points allocated to this specification and to simplify the encoding of COSE-in-BPSec; the BPSec block type uniquely defines the acceptable parameters and results which can be present.
+The structure of this section follows the pattern set by the Default Security Contexts <xref target="RFC9173"/>.
       </t>
       <t>
-The COSE security context <bcp14>SHALL</bcp14> have the Security Context ID specified in <xref target="sec-iana-bundle"/>.
+The COSE context <bcp14>SHALL</bcp14> have the Security Context ID specified in <xref target="sec-iana-bundle"/>.
       </t>
       <t>
 Both types of security block can use parameters (defined in <xref target="sec-ASB-parameters"/>) to carry information applicable to all security operations and results (defined in <xref target="sec-ASB-results"/>) containing a specific COSE message for each security operation.
@@ -268,7 +311,7 @@ Both types of security block can use parameters (defined in <xref target="sec-AS
 ; Specialize the ASB for this context
 $ext-data-asb /= bpsec-cose-asb
 bpsec-cose-asb = bpsec-context-use<
-  3, ; Context ID COSE
+  3, ; Context ID: COSE
   $bpsec-cose-param,
   $bpsec-cose-result
 >
@@ -277,9 +320,14 @@ bpsec-cose-asb = bpsec-context-use<
       <section anchor="sec-bpsec-context-scope">
         <name>Security Scope</name>
         <t>
-The scope here refers to the set of information used by the security context to cryptographically bind with the plaintext data being integrity-protected or confidentiality-protected.
+The scope here refers to the set of information used by the security context to cryptographically bind with the payload data being integrity-protected or confidentiality-protected by a security operation.
+In all cases the payload data is the BTSD content of the target block of the security operation.
+For confidentiality operations only the target BTSD content is made confidential.
+        </t>
+        <t>
 This information is generically referred to as additional authenticated data (AAD), which is also the term used by COSE to describe the same kind of data.
 COSE distinguishes between its internal portion of AAD, derived from COSE message content, and <em>external AAD</em> provided by the embedding application, which in this case is the BPSec security context.
+In COSE processing, AAD applies equivalently to integrity operations (MAC and signature) and confidentiality (AEAD encryption) so there is only a single definition of external AAD in this section.
         </t>
         <t>
 The sources for external AAD within this COSE context are described below, controlled by the <xref target="sec-ASB-param-AAD-scope">AAD Scope parameter</xref>, and implemented as defined in <xref target="sec-secctx-aad"/>.
@@ -290,7 +338,7 @@ The purpose of this parameter is similar to the "AAD Scope" parameter and "Integ
           <dd>
 The primary block identifies a bundle and, once created, the contents of this block are immutable.
 Changes to the primary block associated with the security target indicate that the target is no longer in its original bundle.
-Including the primary block as part of AAD ensures that security target block-type-specific data (BTSD) appears in the same bundle that the security source intended.
+Including the primary block as part of AAD ensures that security target BTSD appears in the same bundle that the security source intended.
           </dd>
           <dt>Other Canonical Block BTSD:</dt>
           <dd>
@@ -299,7 +347,7 @@ This can guarantee that not only has the security target BTSD not changed but th
           </dd>
           <dt>Other Canonical Block Metadata:</dt>
           <dd>
-Including block metadata, which identifies and types a block, as part of AAD ensures that the block presence does not change after the security operation is added.
+Including block metadata, which identifies and types a block, as part of AAD ensures that the non-target block presence does not change after the security operation is added.
 This metadata explicitly excludes the CRC type and value fields because the CRC is derived from the BTSD.
 The metadata of the security block and the target block are also allowed (as described below), which binds the security result to that specific target block.
           </dd>
@@ -340,9 +388,12 @@ There are portions of each COSE message (result) which is included in the intern
           </dd>
         </dl>
         <t>
-Because of these options, it is possible for a security source to create a COSE context integrity operation which covers every block of a bundle at the time the BIB is added (excluding CRC Type and value fields).
-By using a minimal AAD scope it is also possible for an integrity operation to cover only the BTSD of its single target block independently of the block metadata or bundle primary block associated with the target at the time the BIB is added.
-Likewise, it is possible for a COSE context confidentiality operation to be bound to every other block of a bundle at the time the BCB is added or bound to no context outside the BTSD of the target block.
+Because of these options, it is possible for a security source to create a COSE context integrity operation which covers every block of a bundle, the target and all other blocks, at the time the BIB is added (excluding CRC Type and value fields).
+By using a minimal AAD scope it is also possible for an integrity operation to cover only the BTSD of its single target block independently of the block metadata of the target or bundle primary block at the time the BIB is added.
+        </t>
+        <t>
+Likewise, it is possible for a COSE context confidentiality operation to be bound to every other non-target block of a bundle at the time the BCB is added or bound to no context outside the BTSD of the target block.
+The minimal AAD scope of a confidentiality operation is independent of the block metadata of the target or bundle primary block.
         </t>
       </section>
       <section anchor="sec-ASB-parameters">
@@ -368,17 +419,17 @@ There is no well-defined behavior for a security acceptor to handle multiple Add
             <tr>
               <td>3</td>
               <td><tt>additional-protected</tt></td>
-              <td><xref target="sec-ASB-param-additional"/> of this document</td>
+              <td><xref target="sec-ASB-param-additional"/></td>
             </tr>
             <tr>
               <td>4</td>
               <td><tt>additional-unprotected</tt></td>
-              <td><xref target="sec-ASB-param-additional"/> of this document</td>
+              <td><xref target="sec-ASB-param-additional"/></td>
             </tr>
             <tr>
               <td>5</td>
               <td><tt>AAD-scope</tt></td>
-              <td><xref target="sec-ASB-param-AAD-scope"/> of this document</td>
+              <td><xref target="sec-ASB-param-AAD-scope"/></td>
             </tr>
           </tbody>
         </table>
@@ -396,7 +447,7 @@ When a parameter is not present and a default value is defined below, a security
 The two parameters Additional Protected and Additional Unprotected allow de-duplicating header items which are common to all COSE results.
 Both additional header values contain a CBOR map which is to be merged with each of the result's unprotected headers.
 Although the additional header items are all treated as unprotected from the perspective of the COSE message, the additional protected map is included within the <xref target="sec-secctx-aad">external AAD</xref>.
-The expected use of additional header map is to contain a certificate (chain) or identifier (see <xref target="sec-asym-keys"/>) which applies to all results in the same security block.
+The expected use of additional header map is to contain a certificate chain, bag, or identifier (see <xref target="sec-asym-keys"/>) which applies to all results in the same security block.
           </t>
           <t>
 Following the same pattern as COSE, when both additional header maps are present in a single security block they <bcp14>SHALL NOT</bcp14> contain any duplicated labels.
@@ -408,8 +459,8 @@ Such an empty map expands the ASB size but does not add any information to the o
 Security verifiers and acceptors <bcp14>SHALL</bcp14> handle empty header map parameters, specifically the Additional Protected parameter because it is part of the external AAD.
           </t>
           <t>
-Security verifiers and acceptors <bcp14>SHALL</bcp14> treat the aggregate of both additional header maps as being present in the <tt>unprotected</tt> header map of the highest-layers of the COSE message of each result in the security block (across all security targets).
-For single-layer messages (<em>i.e.</em>, COSE_Encrypt0, COSE_Mac0, and COSE_Sign1) the additional headers apply to the message itself (layer 0) and for other messages the additional headers apply to the final recipients or signers.
+Security verifiers and acceptors <bcp14>SHALL</bcp14> treat the aggregate of both additional header maps as being present in the <tt>unprotected</tt> header map of the highest-layers of the COSE message of each result in the security block.
+For single-layer messages (<em>i.e.</em>, COSE_Encrypt0, <tt>COSE_Mac0</tt>, and COSE_Sign1) the additional headers apply to the message itself (layer 0) and for other messages the additional headers apply to the final recipients or signers.
 If the same header label is present in a additional header map and a COSE layer's headers the item in the result header <bcp14>SHALL</bcp14> take precedence (<em>i.e.</em>, the additional header items are added only if they are not already present in a layer's header).
           </t>
           <t>
@@ -435,7 +486,8 @@ The AAD Scope parameter <bcp14>SHALL</bcp14> be encoded as a CBOR map containing
           </t>
           <t>
 Non-negative integer AAD Scope keys <bcp14>SHALL</bcp14> be interpreted as block numbers in the bundle containing the AAD Scope parameter.
-Negative integer AAD Scope keys <bcp14>SHALL</bcp14> be interpreted as special (non-block-number) identifiers according to the "BPSec COSE AAD Scope Special Keys" registry defined in <xref target="sec-iana-bundle"/>.
+The block number zero refers to the primary block in accordance with <xref section="4.1" target="RFC9171"/>.
+Negative integer AAD Scope keys <bcp14>SHALL</bcp14> be interpreted as special keys according to the "BPSec COSE AAD Scope Special Keys" registry defined in <xref target="sec-iana-bundle"/>.
 That registry contains the following initial values from <xref target="tab-AAD-scope-keys"/> as well as reserved blocks for experimental and private use.
           </t>
           <table anchor="tab-AAD-scope-keys">
@@ -528,8 +580,8 @@ Security verifiers and acceptors <bcp14>SHALL</bcp14> treat other combinations o
 Security policies can be tailored for this constraint, which has a side effect that each security operation also has only a single set of COSE layer 0 header parameters (<em>e.g.</em>, COSE algorithm).
         </t>
         <t>
-The code points for Result ID values are identical to the  existing COSE message-marking tags in <xref section="2" target="RFC9052"/>.
-This avoids the need for value-mapping between code points of the two registries.
+The code points for Result ID values are identical to the existing CBOR tags defined for the basic COSE structure in <xref section="2" target="RFC9052"/>.
+This avoids the need for value-mapping between code points of the two specifications.
         </t>
         <t>
 When embedding COSE messages, the message CBOR structure <bcp14>SHALL</bcp14> be encoded as a byte string used as the result value.
@@ -571,39 +623,39 @@ Each integrity result value <bcp14>SHALL</bcp14> consist of the COSE message ind
                 <td>97</td>
                 <td>encoded <tt>COSE_Mac</tt></td>
                 <td>
-                  <xref target="RFC9052"/>
+                  <xref section="6" target="RFC9052"/>
                 </td>
               </tr>
               <tr>
                 <td>17</td>
                 <td>encoded <tt>COSE_Mac0</tt></td>
                 <td>
-                  <xref target="RFC9052"/>
+                  <xref section="6" target="RFC9052"/>
                 </td>
               </tr>
               <tr>
                 <td>98</td>
                 <td>encoded <tt>COSE_Sign</tt></td>
                 <td>
-                  <xref target="RFC9052"/>
+                  <xref section="4" target="RFC9052"/>
                 </td>
               </tr>
               <tr>
                 <td>18</td>
                 <td>encoded <tt>COSE_Sign1</tt></td>
                 <td>
-                  <xref target="RFC9052"/>
+                  <xref section="4" target="RFC9052"/>
                 </td>
               </tr>
             </tbody>
           </table>
           <t>
-Each integrity result <bcp14>SHALL</bcp14> use the "detached" payload form with <tt>null</tt> payload value.
-The integrity result for COSE_Mac and COSE_Mac0 messages are computed by the procedure in <xref section="6.3" target="RFC9052"/>.
-The integrity result for COSE_Sign and COSE_Sign1 messages are computed by the procedure in <xref section="4.4" target="RFC9052"/>.
+Each integrity result <bcp14>SHALL</bcp14> use the <em>detached</em> payload form with <tt>null</tt> payload value.
+The integrity result for <tt>COSE_Mac</tt> and <tt>COSE_Mac0</tt> messages are computed by the procedure in <xref section="6.3" target="RFC9052"/>.
+The integrity result for <tt>COSE_Sign</tt> and <tt>COSE_Sign1</tt> messages are computed by the procedure in <xref section="4.4" target="RFC9052"/>.
           </t>
           <t>
-The COSE "protected attributes from the application" used for a signature or MAC result <bcp14>SHALL</bcp14> be the encoded data defined in <xref target="sec-secctx-aad"/>.
+The COSE "externally supplied data from the application" used for a signature result (see <xref section="4.4" target="RFC9052"/>) or MAC result (see <xref section="6.3" target="RFC9052"/>) <bcp14>SHALL</bcp14> be the encoded data defined in <xref target="sec-secctx-aad"/>.
 The COSE payload used for a signature or MAC result <bcp14>SHALL</bcp14> be one of the following:
 the encoded form of the primary block if the target is the primary block (block number zero), or
 the BTSD content of the target if the target is not the primary block (block number non-zero).
@@ -629,29 +681,29 @@ Each confidentiality result value <bcp14>SHALL</bcp14> consist of the COSE messa
                 <td>96</td>
                 <td>encoded <tt>COSE_Encrypt</tt></td>
                 <td>
-                  <xref target="RFC9052"/>
+                  <xref section="5" target="RFC9052"/>
                 </td>
               </tr>
               <tr>
                 <td>16</td>
                 <td>encoded <tt>COSE_Encrypt0</tt></td>
                 <td>
-                  <xref target="RFC9052"/>
+                  <xref section="5" target="RFC9052"/>
                 </td>
               </tr>
             </tbody>
           </table>
           <t>
-Only algorithms which support Authenticated Encryption with Authenticated Data (AEAD) <bcp14>SHALL</bcp14> be usable in the first (content) layer of a confidentiality result.
+Only algorithms which support AEAD encryption <bcp14>SHALL</bcp14> be usable in the first (content) layer of a confidentiality result.
 Because COSE encryption with AEAD appends the authentication tag with the ciphertext, the size of the BTSD will grow after an encryption operation.
 Security verifiers and acceptors <bcp14>SHALL NOT</bcp14> assume that the size of the plaintext is the same as the size of the ciphertext.
           </t>
           <t>
-Each confidentiality result <bcp14>SHALL</bcp14> use the "detached" payload form with <tt>null</tt> payload value.
-The confidentiality result for COSE_Encrypt and COSE_Encrypt0 messages are computed by the procedure in <xref section="5.3" target="RFC9052"/>.
+Each confidentiality result <bcp14>SHALL</bcp14> use the <em>detached</em> ciphertext form with <tt>null</tt> ciphertext value.
+The confidentiality result for <tt>COSE_Encrypt</tt> and COSE_Encrypt0 messages are computed by the procedure in <xref section="5.3" target="RFC9052"/>.
           </t>
           <t>
-The COSE "protected attributes from the application" used for an encryption result <bcp14>SHALL</bcp14> be the encoded data defined in <xref target="sec-secctx-aad"/>.
+The COSE "externally supplied data from the application" used for an encryption result (see <xref section="5.3" target="RFC9052"/>) <bcp14>SHALL</bcp14> be the encoded data defined in <xref target="sec-secctx-aad"/>.
 The COSE payload used for an encryption result <bcp14>SHALL</bcp14> be the BTSD content of the target.
 Because confidentiality of the primary block is disallowed by BPSec, there is no logic here for handling a BCB with a target on the primary block.
           </t>
@@ -670,7 +722,7 @@ Using native COSE Key objects simplifies the work of an implementation to align 
       <section>
         <name>Canonicalization Algorithms</name>
         <t>
-Generating or processing COSE messages for the COSE context follows the profile defined in <xref target="sec-cose"/> with the "protected attributes from the application" (<em>i.e.</em>, the external AAD) generated as defined in <xref target="sec-secctx-aad"/>, any use of KDF context information as defined in <xref target="sec-secctx-kdfctx"/>, and the detached payload being the BTSD content from the target block as defined in <xref target="sec-secctx-payload"/>.
+Generating or processing COSE messages for the COSE context follows the profile defined in <xref target="sec-cose"/> with the external AAD (referred to in COSE procedures as "externally supplied data from the application") generated as defined in <xref target="sec-secctx-aad"/>, any use of KDF context information as defined in <xref target="sec-secctx-kdfctx"/>, and the detached content being the BTSD content from the target block as defined in <xref target="sec-secctx-payload"/>.
         </t>
         <section anchor="sec-secctx-aad">
           <name>Generating External AAD</name>
@@ -679,7 +731,7 @@ The COSE external AAD content defined in this section is used for both integrity
 The encoding of this content is different from AAD of <xref section="4.7.2" target="RFC9173"/> and the front items of IPPT of <xref section="3.7" target="RFC9173"/> due to support for <xref target="sec-ASB-param-AAD-scope">AAD scope</xref> covering the ASB security source field and covering an arbitrary number of blocks in the same bundle.
           </t>
           <t>
-If the AAD Scope map contains any key which is a positive integer (block number) referencing a block which does not exist in the current bundle or any key which is a negative integer (special key) not supported by the processing entity the generation of the AAD <bcp14>SHALL</bcp14> be considered failed.
+If the AAD Scope map contains any key which is a non-negative integer (<em>i.e.</em>, block number) referencing a block which does not exist in the current bundle or any key which is a negative integer (<em>i.e.</em>, special key) not supported by the processing entity the generation of the AAD <bcp14>SHALL</bcp14> be considered failed.
           </t>
           <t>
 This external AAD <bcp14>SHALL</bcp14> be encoded in accordance with the core deterministic encoding requirements of <xref section="4.2.1" target="RFC8949"/>.
@@ -693,11 +745,11 @@ This is a CBOR array of length 2 in accordance with <xref section="4.2.5.1" targ
             <li>
 The second part <bcp14>SHALL</bcp14> be the encoded AAD Scope value itself.
 This is a CBOR map in accordance with <xref target="sec-ASB-param-AAD-scope"/>.
-Because of deterministic encoding, the negative keys will occur after positive keys.
+Because of deterministic encoding, the unsigned integer keys will occur before the negative integer keys.
             </li>
             <li>
               <t>
-For each entry of the AAD Scope map, in ascending block number order followed by the negative special keys in descending order, the next items <bcp14>SHALL</bcp14> be one or both of the following:
+For each entry of the AAD Scope map, block numbers in ascending order followed by special keys in descending order, the next items <bcp14>SHALL</bcp14> be one or both of the following:
               </t>
               <ol type="a">
                 <li>
@@ -775,7 +827,7 @@ Within that structure the following items are specialized for this BPSec context
           </t>
           <aside>
             <t>
-For the interoperability algorithms of <xref target="sec-cose-algs"/> the only algorithms which use KDF context are direct+HKDF and the ECDH family (all variations).
+For the interoperability algorithms of <xref target="sec-cose-algs"/> the ones which use this KDF context are direct+HKDF and all variations of the ECDH family.
             </t>
           </aside>
           <t>
@@ -834,7 +886,7 @@ This also means that if the target BTSD was encoded in a non-conforming way, for
       <section>
         <name>Processing</name>
         <t>
-This section describes block-level requirements for handling COSE security data.
+This section describes block-level requirements for handling COSE context data.
         </t>
         <t>
 All security results generated for BIB or BCB blocks <bcp14>SHALL</bcp14> conform to the COSE profile of <xref target="sec-cose"/> with header augmentation as defined in <xref target="sec-ASB-param-additional"/>.
@@ -886,21 +938,14 @@ Leaving out part of the certification chain can cause the entity to fail to vali
 If required by security policy, for each end-entity certificate referenced by a COSE context integrity result a security verifier or acceptor <bcp14>SHALL</bcp14> validate the certificate NODE-ID in accordance with <xref section="6" target="RFC9525"/> using the NODE-ID reference identifier from the Security Source of the containing security block.
 If the NODE-ID validation result is Failure or if the result is Absent and security policy requires an authenticated Node ID, a security verifier or acceptor <bcp14>SHALL</bcp14> treat the result as failed.
             </t>
-          </section>
-        </section>
-        <section anchor="sec-context-auth-policy-rec">
-          <name>Policy Recommendations</name>
-          <t>
-A <bcp14>RECOMMENDED</bcp14> security policy is to enable the use of OCSP checking when internet connectivity is present.
-A <bcp14>RECOMMENDED</bcp14> security policy is that if an Extended Key Usage is present that it needs to contain <tt>id-kp-bundleSecurity</tt> of <xref target="IANA-SMI"/> to be usable as an end-entity certificate for COSE security results.
-A <bcp14>RECOMMENDED</bcp14> security policy is to require a validated Node ID (of <xref target="sec-context-auth-valid-nodeid"/>) and to ignore any other identifiers in the end-entity certificate.
-          </t>
-          <t>
+            <t>
+A <bcp14>RECOMMENDED</bcp14> security policy is to require a validated NODE-ID and to ignore any other identifiers in the end-entity certificate.
 This policy relies on and informs the certificate requirements in <xref target="sec-asym-keys-policy-rec"/> and <xref target="sec-pkix"/>.
-This policy assumes that a DTN-aware CA (see <xref target="sec-pkix-env"/>) will only issue a certificate for a Node ID when it has verified that the private key holder actually controls the DTN node; this is needed to avoid the threat identified in <xref target="sec-threat-node-impersonation"/>.
+This policy assumes that a DTN-aware CA (see <xref target="sec-ops-pkix-env"/>) will only issue a certificate for a NODE-ID when it has verified that the private key holder actually controls the DTN node; this is needed to avoid the threat identified in <xref target="sec-threat-node-impersonation"/>.
 This policy requires that a certificate contain a NODE-ID and allows the certificate to also contain network-level identifiers.
-A tailored policy on a more controlled network could relax the requirement on Node ID validation and/or Extended Key Usage presence.
-          </t>
+A tailored policy on a more controlled network could relax the requirement on NODE-ID validation and/or Extended Key Usage presence.
+            </t>
+          </section>
         </section>
       </section>
     </section>
@@ -927,21 +972,21 @@ When processing a BPSec result, security verifiers and acceptors <bcp14>MAY</bcp
         </t>
         <t>
 The algorithms required by this profile can be combined in different ways depending on the needs of security sources.
-An example of combining with breadth is single COSE_Sign message which contains multiple signatures (in layer 1) from the same source but using different key families (see <xref target="sec-ops-multi-sig"/> for more detail).
-An example of combining with depth is a a single COSE_Encrypt message which uses a single shared content encryption key (CEK) for target encryption (layer 0) and multiple recipients (layer 1) using different key wrapping or encapsulation algorithms.
+An example of combining with breadth is single <tt>COSE_Sign</tt> message which contains multiple signatures (in layer 1) from the same source but using different key families (see <xref target="sec-ops-multi-sig"/> for more detail).
+An example of combining with depth is a a single <tt>COSE_Encrypt</tt> message which uses a single shared content encryption key (CEK) for target encryption (layer 0) and multiple recipients (layer 1) using different key wrapping or encapsulation algorithms.
         </t>
         <t>
 All of the COSE algorithms needed by this profile can operate within COSE messages having one or two layers.
-The messages COSE_Sign1, COSE_Mac0, and COSE_Encrypt0 are by definition limited to one layer.
-The messages COSE_Signature, COSE_Mac, and COSE_Encrypt are by definition at least two layers (the content layer and signature/recipient layer).
+The messages <tt>COSE_Sign1</tt>, <tt>COSE_Mac0</tt>, and <tt>COSE_Encrypt0</tt> are by definition limited to one layer.
+The messages <tt>COSE_Sign</tt>, <tt>COSE_Mac</tt>, and <tt>COSE_Encrypt</tt> are by definition at least two layers (the content layer and signature/recipient layer).
 Security sources <bcp14>SHALL NOT</bcp14> produce COSE messages with more than two layers.
 Implementations of this profile <bcp14>MAY</bcp14> be limited to no more than two COSE message layers.
 Future use cases could update this profile to expand that minimum, and implementations are free to support larger depths.
         </t>
         <t>
 To ensure interoperability, implementations of this profile have only a guaranteed minimum breadth of messages.
-All implementations of this profile <bcp14>SHALL</bcp14> support at least 10 signatures per COSE_Signature message.
-All implementations of this profile <bcp14>SHALL</bcp14> support at least 10 recipients per COSE_Mac or COSE_Encrypt message.
+All implementations of this profile <bcp14>SHALL</bcp14> support at least 10 signatures per <tt>COSE_Sign</tt> message.
+All implementations of this profile <bcp14>SHALL</bcp14> support at least 10 recipients per <tt>COSE_Mac</tt> or <tt>COSE_Encrypt</tt> message.
 Future use cases could update this profile to expand that minimum, and implementations are free to support much larger breadths.
         </t>
         <t>
@@ -1037,7 +1082,7 @@ Implementations conforming to this specification <bcp14>SHALL</bcp14> support th
           </t>
           <aside>
             <t>
-The symmetric keyed algorithms here are not a super-set of those available in the Default Security Contexts <xref target="RFC9173"/>, see <xref target="sec-intro-defsc"/> for details.
+The symmetric keyed algorithms here are not a super-set of those available in the Default Security Contexts, see <xref target="sec-intro-defsc"/> for details.
             </t>
           </aside>
           <t>
@@ -1100,16 +1145,16 @@ The "direct" algorithm is really just a recipient placeholder to allow using a c
             </tbody>
           </table>
           <t>
-When generating a BIB result from a symmetric content key, sources <bcp14>SHALL</bcp14> use a COSE_Mac0 message or a COSE_Mac with a direct recipient.
-When generating a BIB result from one or more symmetric KEK or KDK, sources <bcp14>SHALL</bcp14> use a COSE_Mac message with recipient(s) containing an indirect (wrapped or derived) CEK.
+When generating a BIB result from a symmetric content key, sources <bcp14>SHALL</bcp14> use a <tt>COSE_Mac0</tt> message or a <tt>COSE_Mac</tt> with a direct recipient.
+When generating a BIB result from one or more symmetric KEK or KDK, sources <bcp14>SHALL</bcp14> use a <tt>COSE_Mac</tt> message with recipient(s) containing an indirect (wrapped or derived) CEK.
           </t>
           <t>
 The key length used for HMAC algorithms <bcp14>SHALL</bcp14> be equal to the hash function output length.
 This is consistent with COSE requirements on derived keys for HMAC but more strict to apply to all content keys used for HMAC.
           </t>
           <t>
-When generating a BCB result from a symmetric CEK, sources <bcp14>SHALL</bcp14> use a COSE_Encrypt0 message or a COSE_Encrypt with a direct recipient.
-When generating a BCB result from one or more symmetric KEK or KDK, sources <bcp14>SHALL</bcp14> use a COSE_Encrypt message with recipient(s) containing an indirect (wrapped or derived) CEK.
+When generating a BCB result from a symmetric CEK, sources <bcp14>SHALL</bcp14> use a <tt>COSE_Encrypt0</tt> message or a <tt>COSE_Encrypt</tt> with a direct recipient.
+When generating a BCB result from one or more symmetric KEK or KDK, sources <bcp14>SHALL</bcp14> use a <tt>COSE_Encrypt</tt> message with recipient(s) containing an indirect (wrapped or derived) CEK.
           </t>
           <t>
 Security sources <bcp14>SHALL</bcp14> manage the life-cycle of multiple-use CEKs to avoid overuse and vulnerabilities associated with large amount of plaintext processed with the same key.
@@ -1118,11 +1163,11 @@ Details are discussed in <xref target="sec-threat-overuse"/>.
           </t>
           <t>
 All COSE message results using symmetric keys include a key identifier as required by <xref target="sec-sym-keys"/>.
-For COSE_Mac0 and COSE_Encrypt0 the key identifier will be header parameter(s) in the only layer.
-For COSE_Mac and COSE_Encrypt key identifiers will be header parameter(s) in the recipient layer(s).
+For <tt>COSE_Mac0</tt> and <tt>COSE_Encrypt0</tt> key identifier will be header parameter(s) in the only layer.
+For <tt>COSE_Mac</tt> and <tt>COSE_Encrypt</tt> key identifiers will be header parameter(s) in the recipient layer(s).
           </t>
           <t>
-When a COSE_Mac or COSE_Encrypt is used with a single recipient, the direct HKDF algorithms (code -10 and -11) are <bcp14>RECOMMENDED</bcp14> over the key wrapped algorithms (code -3 through -5) to reduce message size and the need for symmetric key generation.
+When a <tt>COSE_Mac</tt> or <tt>COSE_Encrypt</tt> is used with a single recipient, the direct HKDF algorithms (code -10 and -11) are <bcp14>RECOMMENDED</bcp14> over the key wrapped algorithms (code -3 through -5) to reduce message size and the need for symmetric key generation.
 The use of HKDF also binds to the content layer algorithm code point and mitigates the possibility of a <xref target="sec-threat-downgrade">downgrade attack</xref>.
           </t>
         </section>
@@ -1196,16 +1241,16 @@ The current ECDH-based algorithms using AES key wrap (code -29 through -34) use 
             </tbody>
           </table>
           <t>
-When generating a BIB result from an ECC private key, implementations <bcp14>SHALL</bcp14> use a COSE_Sign or COSE_Sign1 using the private key directly.
-When a COSE_Sign or COSE_Sign1 is used with an ECC private key, the top-layer headers <bcp14>SHALL</bcp14> include a corresponding public key identifier (see <xref target="sec-asym-keys"/>).
+When generating a BIB result from an ECC private key, implementations <bcp14>SHALL</bcp14> use a <tt>COSE_Sign</tt> or <tt>COSE_Sign1</tt> using the private key directly.
+When a <tt>COSE_Sign</tt> or <tt>COSE_Sign1</tt> is used with an ECC private key, the top-layer headers <bcp14>SHALL</bcp14> include a corresponding public key identifier (see <xref target="sec-asym-keys"/>).
           </t>
           <t>
-When generating a BCB result from an ECC public key, implementations <bcp14>SHALL</bcp14> use a COSE_Encrypt message with a recipient containing an indirect (wrapped or derived) CEK.
-When a COSE_Encrypt is used with an ECC public key, the recipient layer <bcp14>SHALL</bcp14> include a public key identifier (see <xref target="sec-asym-keys"/>).
-When a COSE_Encrypt is used with an ECC public key, the security source <bcp14>SHALL</bcp14> either generate an ephemeral ECC keypair or choose a unique HKDF "salt" for each security operation.
+When generating a BCB result from an ECC public key, implementations <bcp14>SHALL</bcp14> use a <tt>COSE_Encrypt</tt> message with a recipient containing an indirect (wrapped or derived) CEK.
+When a <tt>COSE_Encrypt</tt> is used with an ECC public key, the recipient layer <bcp14>SHALL</bcp14> include a public key identifier (see <xref target="sec-asym-keys"/>).
+When a <tt>COSE_Encrypt</tt> is used with an ECC public key, the security source <bcp14>SHALL</bcp14> either generate an ephemeral ECC keypair or choose a unique HKDF "salt" for each security operation.
           </t>
           <t>
-When a COSE_Encrypt is used with an ECC public key and a single recipient, the direct HKDF algorithms (code -25 through -28) are <bcp14>RECOMMENDED</bcp14> over the key wrapped algorithms (code -29 through -34) to reduce message size and the need for symmetric key generation.
+When a <tt>COSE_Encrypt</tt> is used with an ECC public key and a single recipient, the direct HKDF algorithms (code -25 through -28) are <bcp14>RECOMMENDED</bcp14> over the key wrapped algorithms (code -29 through -34) to reduce message size and the need for symmetric key generation.
 The use of HKDF also binds to the content layer algorithm code point and mitigates the possibility of a <xref target="sec-threat-downgrade">downgrade attack</xref>.
           </t>
           <t>
@@ -1260,13 +1305,13 @@ The RSA-based algorithms are CNSAv1 and ACMv2 conformant only when used with a k
             </tbody>
           </table>
           <t>
-When generating a BIB result from an RSA private key, implementations <bcp14>SHALL</bcp14> use a COSE_Sign or COSE_Sign1 using the private key directly.
-When a COSE_Sign or COSE_Sign1 is used with an RSA private key, the top-layer headers <bcp14>SHALL</bcp14> include a public key identifier (see <xref target="sec-asym-keys"/>).
+When generating a BIB result from an RSA private key, implementations <bcp14>SHALL</bcp14> use a <tt>COSE_Sign</tt> or <tt>COSE_Sign1</tt> using the private key directly.
+When a <tt>COSE_Sign</tt> or <tt>COSE_Sign1</tt> is used with an RSA private key, the top-layer headers <bcp14>SHALL</bcp14> include a public key identifier (see <xref target="sec-asym-keys"/>).
 When a COSE signature is generated with an RSA private key, the signature uses a PSS salt in accordance with <xref section="2" target="RFC8230"/>.
           </t>
           <t>
-When generating a BCB result from an RSA public key, implementations <bcp14>SHALL</bcp14> use a COSE_Encrypt message with a recipient containing a key-wrapped CEK.
-When a COSE_Encrypt is used with an RSA public key, the recipient layer <bcp14>SHALL</bcp14> include a public key identifier (see <xref target="sec-asym-keys"/>).
+When generating a BCB result from an RSA public key, implementations <bcp14>SHALL</bcp14> use a <tt>COSE_Encrypt</tt> message with a recipient containing a key-wrapped CEK.
+When a <tt>COSE_Encrypt</tt> is used with an RSA public key, the recipient layer <bcp14>SHALL</bcp14> include a public key identifier (see <xref target="sec-asym-keys"/>).
           </t>
         </section>
         <section anchor="sec-cose-algs-ml">
@@ -1303,8 +1348,8 @@ Implementations conforming to this specification <bcp14>SHALL</bcp14> support th
             </tbody>
           </table>
           <t>
-When generating a BIB result from an ML private key, implementations <bcp14>SHALL</bcp14> use a COSE_Sign or COSE_Sign1 using the private key directly.
-When a COSE_Sign or COSE_Sign1 is used with an ML private key, the top-layer headers <bcp14>SHALL</bcp14> include a public key identifier (see <xref target="sec-asym-keys"/>).
+When generating a BIB result from an ML private key, implementations <bcp14>SHALL</bcp14> use a <tt>COSE_Sign</tt> or <tt>COSE_Sign1</tt> using the private key directly.
+When a <tt>COSE_Sign</tt> or <tt>COSE_Sign1</tt> is used with an ML private key, the top-layer headers <bcp14>SHALL</bcp14> include a public key identifier (see <xref target="sec-asym-keys"/>).
           </t>
           <t>
 Uses of ML keys for creating or consuming a BCB result are not supported by this profile (see <xref target="sec-future-algs"/>).
@@ -1312,7 +1357,7 @@ Uses of ML keys for creating or consuming a BCB result are not supported by this
         </section>
       </section>
       <section anchor="sec-cose-hdr">
-        <name>Needed Header Parameters</name>
+        <name>Header Parameter Requirements</name>
         <t>
 The set of COSE header parameters needed for interoperability is listed in this section.
 The full set of COSE header parameters available is managed by IANA <xref target="IANA-COSE"/>.
@@ -1467,7 +1512,7 @@ Because each context contains a single set of security parameters which apply to
         </t>
       </section>
       <section anchor="sec-asym-keys-policy-rec">
-        <name>Policy Recommendations</name>
+        <name>Key Identifier Policy Recommendations</name>
         <t>
 The <bcp14>RECOMMENDED</bcp14> priority policy for including public key identifiers for BIB results is as follows:
         </t>
@@ -1537,7 +1582,7 @@ This is restricted to only <tt>id-ml-dsa-87</tt> by CNSAv2 in <xref section="6.4
 All BPSec end-entity certificates <bcp14>SHALL</bcp14> contain a Basic Constraints extension in accordance with <xref section="4.2.1.9" target="RFC5280"/> marked as critical.
       </t>
       <t>
-All BPSec end-entity certificates <bcp14>SHALL</bcp14> contain a Subject Alternative Name extension in accordance with <xref section="4.2.1.1" target="RFC5280"/> marked as critical.
+All BPSec end-entity certificates <bcp14>SHALL</bcp14> contain a Subject Alternative Name extension in accordance with <xref section="4.2.1.6" target="RFC5280"/> marked as critical.
 A BPSec end-entity certificate <bcp14>SHALL</bcp14> contain a NODE-ID in its Subject Alternative Name extension which authenticates the Node ID of the security source (for integrity) or a security verifier or acceptor (for confidentiality).
 The identifier type NODE-ID is defined in <xref section="4.4.1" target="RFC9174"/>.
       </t>
@@ -1552,7 +1597,7 @@ All BPSec CA certificates <bcp14>SHOULD</bcp14> contain an Extended Key Usage (E
 When allowed by CA policy, a BPSec end-entity certificate <bcp14>SHALL</bcp14> contain an Extended Key Usage extension in accordance with <xref section="4.2.1.12" target="RFC5280"/>.
 When the PKIX Extended Key Usage extension is present, it <bcp14>SHALL</bcp14> contain a key purpose <tt>id-kp-bundleSecurity</tt> of <xref target="IANA-SMI"/>.
 The <tt>id-kp-bundleSecurity</tt> purpose <bcp14>MAY</bcp14> be combined with other purposes in the same certificate.
-The presence of the EKU in an end-entity certificate positively identifies its purpose to secure BP content, and the presence within a CA certificate positively conveys its limited issuing purpose.
+The presence of the EKU in an end-entity certificate affirmatively identifies its purpose to secure BP content, and the presence within a CA certificate affirmatively conveys its limited issuing purpose.
       </t>
       <t>
 When allowed by CA policy, a BPSec end-entity certificate <bcp14>SHALL</bcp14> contain a Key Usage extension in accordance with <xref section="4.2.1.3" target="RFC5280"/> marked as critical.
@@ -1579,7 +1624,7 @@ A <bcp14>RECOMMENDED</bcp14> security policy is to limit asymmetric keys (and th
         </dl>
         <t>
 This policy is the same one recommended by <xref section="6" target="RFC8551"/> for email security and by Section 5.2 of <xref target="NIST-SP800-57"/> more generally.
-Effectively this means that a BP node uses separate certificates for transport (e.g., as a TCPCL entity), BIB signing (as a security source), and BCB encryption (as a security acceptor).
+Effectively this means that a BP node uses separate certificates for transport (<em>e.g.</em>, as a TCPCL entity), BIB signing (as a security source), and BCB encryption (as a security acceptor).
         </t>
       </section>
     </section>
@@ -1629,7 +1674,7 @@ Even in a non-PKIX environment, there is still an expectation that shared keys w
       <section anchor="sec-ops-multi-sig">
         <name>Use of Multiple Signatures</name>
         <t>
-The COSE profile in this document allows the use of COSE_Sign messages when multiple signatures are to be present in a single result, but it does not mandate when or why multiple signatures would be used by a security source.
+The COSE profile in this document allows the use of <tt>COSE_Sign</tt> messages when multiple signatures are to be present in a single result, but it does not mandate when or why multiple signatures would be used by a security source.
 The following subsections give some examples of their use.
         </t>
         <section anchor="sec-ops-multi-sig-creds">
@@ -1662,7 +1707,7 @@ It is a local policy decision on the verifying or accepting node as to if and ho
       <section anchor="sec-ops-multi-recip">
         <name>Use of Multiple Recipients</name>
         <t>
-The COSE profile in this document allows the use of COSE_Mac and COSE_Encrypt messages when multiple recipients are to be present in a single result, but it does not mandate when or why multiple recipients would be used by a security source.
+The COSE profile in this document allows the use of <tt>COSE_Mac</tt> and <tt>COSE_Encrypt</tt> messages when multiple recipients are to be present in a single result, but it does not mandate when or why multiple recipients would be used by a security source.
 The following subsections give some examples of their use.
         </t>
         <t>
@@ -1747,7 +1792,7 @@ However, this document does provide recommendations and constraints regarding wh
         </t>
         <t>
 There is a broader concern, likely spanning multiple administrative domains, regarding how to distribute and manage keys and/or PKCs needed to support normal BPSec operations.
-This is also not unique to this COSE security context, and will apply equally to any security operations using equivalent key material or identity-binding credentials.
+This is also not unique to this COSE context, and will apply equally to any security operations using equivalent key material or identity-binding credentials.
         </t>
         <t>
 Management of keys and certificates includes the entire life-cycle of those items, including distributing them to participating nodes, upkeep of time-limited items such as certificate chains, and decommissioning them after their effective lifetime has ended.
@@ -1926,10 +1971,20 @@ For algorithms which do have a deterministic mode the nonce can be derived from 
           </dd>
         </dl>
       </section>
+      <section anchor="sec-ops-pkix-env">
+        <name>PKIX Environments and CA Policy</name>
+        <t>
+This specification gives requirements about how to use PKIX certificates issued by a Certificate Authority (CA), but does not define any mechanisms for how those certificates come to be issued or deployed to nodes.
+        </t>
+        <t>
+To support the PKIX uses defined in this document, the CA(s) issuing certificates for BP nodes are aware of the end use of the certificate, have a mechanism for verifying ownership of a Node ID (<em>e.g.</em>, online validation of a NODE-ID <xref target="RFC9891"/>), and are issuing certificates directly for that Node ID.
+BPSec security verifiers and acceptors authenticate the Node ID of security sources when verifying integrity (see <xref target="sec-context-auth"/>) using a public key provided by a PKIX certificate (see <xref target="sec-context-auth"/>) following the certificate profile of <xref target="sec-pkix"/>.
+        </t>
+      </section>
       <section anchor="sec-ops-ocsp">
         <name>Use of OCSP for PKIX Validation</name>
         <t>
-The certificate profile in <xref target="sec-pkix"/> allows and policy recommendations in <xref target="sec-context-auth-policy-rec"/> prefers the use of OCSP during certificate validation.
+The certificate profile in <xref target="sec-pkix"/> allows and policy recommendations in <xref target="sec-context-auth-valid-nodeid"/> prefers the use of OCSP during certificate validation.
 The use of OCSP enables prompt revocation of long-lived certificates but entails online access between the validating entity and an OCSP responder.
         </t>
         <t>
@@ -2004,7 +2059,7 @@ The configuration and use of particular certificate validation methods are outsi
       <section anchor="sec-threat-node-impersonation">
         <name>Threat: Security Source Impersonation</name>
         <t>
-When certificates are referenced by BIB results it is possible that the certificate does not contain a NODE-ID or does contain one but has a mismatch with the actual security source (see <xref target="sec-pkix-env"/>).
+When certificates are referenced by BIB results it is possible that the certificate does not contain a NODE-ID or does contain one but has a mismatch with the actual security source (see <xref target="sec-ops-pkix-env"/>).
 Having a CA-validated certificate does not alone guarantee the identity of the security source from which the certificate is provided; additional validation procedures in <xref target="sec-context-auth"/> bind the Node ID based on the contents of the certificate.
         </t>
       </section>
@@ -2021,7 +2076,7 @@ This can cause a security verifier or acceptor to not be able to properly verify
         </t>
       </section>
       <section anchor="sec-threat-notrust-key">
-        <name>Threat: Non-Trusted Public Key</name>
+        <name>Threat: Untrusted Public Key</name>
         <t>
 The profile in <xref target="sec-cose-algs"/> allows the use of PKIX which typically involves end-entity certificates chained up to a trusted root CA.
 A BIB can reference or contain end-entity certificates not previously known to a security acceptor but the acceptor can still trust the certificate by verifying it up to a trusted CA.
@@ -2071,7 +2126,7 @@ For COSE algorithms which make use of a KDF, the <tt>COSE_KDF_Context</tt> inclu
 Other algorithms, such as those which use key wrapping (A256KW and ECDH+A256KW) or key encryption (RSAES-OAEP) do not bind the content key to the content encryption algorithm and are possibly vulnerable to a downgrade.
         </t>
         <t>
-Because this profile of COSE mandates the use of AEAD encryption algorithms for the COSE payload (layer 0) it is ensured that the content encryption algorithm is protected, but there is still a possibility that two different AEAD algorithms have a collision when the entire COSE message and its detached payload can be modified by an attacker.
+Because this profile of COSE mandates the use of AEAD encryption algorithms for the COSE payload (layer 0) it is ensured that the content encryption algorithm is protected, but there is still a possibility that two different AEAD algorithms have a collision when the entire COSE message and its detached ciphertext can be modified by an attacker.
 It is <bcp14>RECOMMENDED</bcp14> that verifiers and acceptors enforce narrow constraints on allowed COSE algorithms in all COSE layers.
 It is an implementation matter to choose and configure allowed algorithms on participating nodes.
         </t>
@@ -2086,7 +2141,7 @@ The enforcement of acceptable algorithms applies to the security source node as 
       <section anchor="sec-threat-sig-strip">
         <name>Threat: Parallel Signature Stripping</name>
         <t>
-When parallel signatures are used within a COSE_Sign message, as explained in <xref target="sec-ops-multi-sig-algs"/>, they have a weak separability because each signature on its own is valid and an on-path attacker can intentionally strip off one or more of the signatures while leaving the remainder.
+When parallel signatures are used within a <tt>COSE_Sign</tt> message, as explained in <xref target="sec-ops-multi-sig-algs"/>, they have a weak separability because each signature on its own is valid and an on-path attacker can intentionally strip off one or more of the signatures while leaving the remainder.
 One way to avoid this kind of attack is for security policy on all verifier and acceptor nodes to require some combination of signature algorithms to all be present and succeed on specific security operations within specific bundles.
 Unfortunately, this can greatly increase the complexity of security policy syntax and processing and might also require parallel PKIX certificates to go along with each combination of parallel signature need.
         </t>
@@ -2601,7 +2656,7 @@ The only differences between these examples which use ECC or RSA keypairs and a 
 This would not be a change to a protected header so, given the same private key, there would be no change to the signature or wrapped-key data.
       </t>
       <t>
-Because each of the COSE_Encrypt examples using key wrap or encapsulation (<xref target="sec-example-ops-encrypt-sym-kw"/>, <xref target="sec-example-ops-encrypt-ecc-kw"/>, <xref target="sec-example-ops-encrypt-rsa"/>) use the same CEK within the same AAD, the target ciphertext is also identical.
+Because each of the <tt>COSE_Encrypt</tt> examples using key wrap or encapsulation (<xref target="sec-example-ops-encrypt-sym-kw"/>, <xref target="sec-example-ops-encrypt-ecc-kw"/>, <xref target="sec-example-ops-encrypt-rsa"/>) use the same CEK within the same AAD, the target ciphertext is also identical.
 The target block after application of the encryption is shown in <xref target="fig-ex-encrypt-target-final"/>.
       </t>
       <figure anchor="fig-ex-encrypt-target-final">
@@ -3018,7 +3073,7 @@ This ciphertext is different than the common one in <xref target="fig-ex-encrypt
           / kid / 4: 'ExampleA.4',
           / partial iv / 6: h'484a'
         },
-        null / payload detached /
+        null / ciphertext detached /
       ]>>
     ]
   ]
@@ -3120,7 +3175,7 @@ The recipient does not have any protected header parameters because AES Key Wrap
         { / unprotected /
           / iv / 5: h'6f3093eba5d85143c3dc484a'
         },
-        null, / payload detached /
+        null, / ciphertext detached /
         [
           [ / recipient /
             <<>>, / protected /
@@ -3238,7 +3293,7 @@ This ciphertext is different than the common one in <xref target="fig-ex-encrypt
         { / unprotected /
           / iv / 5: h'6f3093eba5d85143c3dc484a'
         },
-        null, / payload detached /
+        null, / ciphertext detached /
         [
           [ / recipient /
             <<{ / protected /
@@ -3389,7 +3444,7 @@ The ASB item for this encryption operation is shown in <xref target="fig-ex-encr
         { / unprotected /
           / iv / 5: h'6f3093eba5d85143c3dc484a'
         },
-        null, / payload detached /
+        null, / ciphertext detached /
         [
           [ / recipient /
             <<{ / protected /
@@ -3537,7 +3592,7 @@ This ciphertext is different than the common one in <xref target="fig-ex-encrypt
         { / unprotected /
           / iv / 5: h'6f3093eba5d85143c3dc484a'
         },
-        null, / payload detached /
+        null, / ciphertext detached /
         [
           [ / recipient /
             <<{ / protected /
@@ -3710,7 +3765,7 @@ The recipient does not have any protected header parameters because RSA OAEP doe
         { / unprotected /
           / iv / 5: h'6f3093eba5d85143c3dc484a'
         },
-        null, / payload detached /
+        null, / ciphertext detached /
         [
           [ / recipient /
             <<>>, / protected /
@@ -4565,8 +4620,8 @@ other implementations can exist.
 A limited implementation of this COSE Context has been added to the Python demo agent <xref target="github-dtn-demo-agent"/> to help with interoperability testing for all COSE message types and algorithms supported by the upstream <tt>pycose</tt> library.
       </t>
       <t>
-A production implementation of this COSE Context has been added to version 2.0 of the NASA-AMMOS BSL project <xref target="github-bsl"/> with support for some messages (COSE_Encrypt0, COSE_Mac0, and single-recipient COSE_Encrypt and COSE_Mac) and only symmetric keyed algorithms.
-Development is underway to support COSE_Sign1 and specific asymmetric signature algorithms in a forthcoming release.
+A production implementation of this COSE Context has been added to version 2.0 of the NASA-AMMOS BSL project <xref target="github-bsl"/> with support for some messages (<tt>COSE_Encrypt0</tt>, <tt>COSE_Mac0</tt>, and single-recipient <tt>COSE_Encrypt</tt> and <tt>COSE_Mac</tt>) and only symmetric keyed algorithms.
+Development is underway to support <tt>COSE_Sign1</tt> and specific asymmetric signature algorithms in a forthcoming release.
       </t>
       <t>
 A COSE Context dissector has been added to release version 4.6 the Wireshark project <xref target="gitlab-wireshark"/>.
