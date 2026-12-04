@@ -168,10 +168,10 @@ A general purpose correlator for key material stored outside of COSE messages an
 An input to authenticated encryption algorithms separate from the secret key, plaintext/ciphertext, or AAD.
 IV values are present directly or derived from a header parameter.
           </dd>
-          <dt>Detached payload:</dt>
+          <dt>Detached content:</dt>
           <dd>
-A sentinel <tt>null</tt> value is used for the payload field of a CBOR message to indicate that the actual payload data is elsewhere.
-For this BPSec context the actual payload data is the BTSD content of the target block of the security operation.
+A sentinel <tt>null</tt> value is used for the "payload" or "ciphertext" field of a COSE message to indicate that the actual data is elsewhere.
+For this BPSec context the actual data is the BTSD content of the target block of the security operation.
           </dd>
         </dl>
         <t>
@@ -668,7 +668,7 @@ Using native COSE Key objects simplifies the work of an implementation to align 
       <section>
         <name>Canonicalization Algorithms</name>
         <t>
-Generating or processing COSE messages for the COSE context follows the profile defined in <xref target="sec-cose"/> with the external AAD (referred to in COSE procedures as "externally supplied data from the application") generated as defined in <xref target="sec-secctx-aad"/>, any use of KDF context information as defined in <xref target="sec-secctx-kdfctx"/>, and the detached payload being the BTSD content from the target block as defined in <xref target="sec-secctx-payload"/>.
+Generating or processing COSE messages for the COSE context follows the profile defined in <xref target="sec-cose"/> with the external AAD (referred to in COSE procedures as "externally supplied data from the application") generated as defined in <xref target="sec-secctx-aad"/>, any use of KDF context information as defined in <xref target="sec-secctx-kdfctx"/>, and the detached content being the BTSD content from the target block as defined in <xref target="sec-secctx-payload"/>.
         </t>
         <section anchor="sec-secctx-aad">
           <name>Generating External AAD</name>
@@ -2072,7 +2072,7 @@ For COSE algorithms which make use of a KDF, the <tt>COSE_KDF_Context</tt> inclu
 Other algorithms, such as those which use key wrapping (A256KW and ECDH+A256KW) or key encryption (RSAES-OAEP) do not bind the content key to the content encryption algorithm and are possibly vulnerable to a downgrade.
         </t>
         <t>
-Because this profile of COSE mandates the use of AEAD encryption algorithms for the COSE payload (layer 0) it is ensured that the content encryption algorithm is protected, but there is still a possibility that two different AEAD algorithms have a collision when the entire COSE message and its detached payload can be modified by an attacker.
+Because this profile of COSE mandates the use of AEAD encryption algorithms for the COSE payload (layer 0) it is ensured that the content encryption algorithm is protected, but there is still a possibility that two different AEAD algorithms have a collision when the entire COSE message and its detached ciphertext can be modified by an attacker.
 It is <bcp14>RECOMMENDED</bcp14> that verifiers and acceptors enforce narrow constraints on allowed COSE algorithms in all COSE layers.
 It is an implementation matter to choose and configure allowed algorithms on participating nodes.
         </t>
@@ -3010,7 +3010,7 @@ This ciphertext is different than the common one in <xref target="fig-ex-encrypt
           / kid / 4: 'ExampleA.4',
           / partial iv / 6: h'484a'
         },
-        null / payload detached /
+        null / ciphertext detached /
       ]>>
     ]
   ]
@@ -3112,7 +3112,7 @@ The recipient does not have any protected header parameters because AES Key Wrap
         { / unprotected /
           / iv / 5: h'6f3093eba5d85143c3dc484a'
         },
-        null, / payload detached /
+        null, / ciphertext detached /
         [
           [ / recipient /
             <<>>, / protected /
@@ -3230,7 +3230,7 @@ This ciphertext is different than the common one in <xref target="fig-ex-encrypt
         { / unprotected /
           / iv / 5: h'6f3093eba5d85143c3dc484a'
         },
-        null, / payload detached /
+        null, / ciphertext detached /
         [
           [ / recipient /
             <<{ / protected /
@@ -3381,7 +3381,7 @@ The ASB item for this encryption operation is shown in <xref target="fig-ex-encr
         { / unprotected /
           / iv / 5: h'6f3093eba5d85143c3dc484a'
         },
-        null, / payload detached /
+        null, / ciphertext detached /
         [
           [ / recipient /
             <<{ / protected /
@@ -3529,7 +3529,7 @@ This ciphertext is different than the common one in <xref target="fig-ex-encrypt
         { / unprotected /
           / iv / 5: h'6f3093eba5d85143c3dc484a'
         },
-        null, / payload detached /
+        null, / ciphertext detached /
         [
           [ / recipient /
             <<{ / protected /
@@ -3702,7 +3702,7 @@ The recipient does not have any protected header parameters because RSA OAEP doe
         { / unprotected /
           / iv / 5: h'6f3093eba5d85143c3dc484a'
         },
-        null, / payload detached /
+        null, / ciphertext detached /
         [
           [ / recipient /
             <<>>, / protected /
