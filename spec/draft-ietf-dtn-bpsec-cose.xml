@@ -265,7 +265,7 @@ This context requires that a key identifier be present whenever possible, and us
           </dd>
           <dt>Make key wrapping algorithm explicit:</dt>
           <dd>
-The Default Security Contexts both include a parameter to perform key establishment using the AES-KW algorithm using a shared key-encryption key (KEK) implicitly the same (or greater) strength as the content key being wrapped.
+The Default Security Contexts both include a parameter to perform key transport using the AES-KW algorithm using a shared key-encryption key (KEK) implicitly the same (or greater) strength as the content key being wrapped.
 This context uses COSE layering to explicitly convey a key wrapping algorithm code point.
 The explicit wrapping algorithm combined with explicit key identifier makes key misuse easily detectable and avoidable.
           </dd>
