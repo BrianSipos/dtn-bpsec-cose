@@ -1321,7 +1321,7 @@ When a <tt>COSE_Sign</tt> or <tt>COSE_Sign1</tt> is used with an RSA private key
 When a COSE signature is generated with an RSA private key, the signature uses a PSS salt in accordance with <xref section="2" target="RFC8230"/>.
           </t>
           <t>
-When generating a BCB result from an RSA public key, implementations <bcp14>SHALL</bcp14> use a <tt>COSE_Encrypt</tt> message with a recipient containing an encypted CEK.
+When generating a BCB result from an RSA public key, implementations <bcp14>SHALL</bcp14> use a <tt>COSE_Encrypt</tt> message with a recipient containing an encrypted CEK.
 When a <tt>COSE_Encrypt</tt> is used with an RSA public key, the recipient layer <bcp14>SHALL</bcp14> include a public key identifier (see <xref target="sec-asym-keys"/>).
           </t>
         </section>
