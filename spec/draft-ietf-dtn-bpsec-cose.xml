@@ -1485,7 +1485,7 @@ A side effect of this is that, to satisfy COSE requirements, the "salt" paramete
         <t>
 This section applies when a BIB or BCB uses a shared symmetric key for MAC, encryption, or key establishment.
 When using symmetric keyed algorithms, the security source <bcp14>SHALL</bcp14> include a symmetric key identifier as a signature or recipient header.
-The symmetric key identifier <bcp14>SHALL</bcp14> be either a "kid" of <xref target="RFC9052"/> (possibly with "kid context" of <xref target="RFC8613"/>), or an equivalent identifier.
+The symmetric key identifier <bcp14>SHALL</bcp14> be either a "kid" of <xref target="RFC9052"/> (possibly with "kid context" of <xref target="RFC8613"/>) or an equivalent identifier.
 This requirement makes the selection of keys by verifiers and acceptors unambiguous.
         </t>
         <t>
@@ -1558,7 +1558,7 @@ The profile here mandates specific data to be present in certificate authority (
 The requirements in this section are consistent with the CA/Browser Forum baseline requirements for TLS Server certificates <xref target="CABF-TLS"/> and S/MIME certificates <xref target="CABF-SMIME"/>, commonly supported by CAs, and with the Intergovernmental Certification Authority <xref target="CCSDS-IGCA"/> planned for space agency use.
       </t>
       <t>
-All end-entity X.509 certificates used for BPSec <bcp14>SHALL</bcp14> conform to <xref target="RFC5280"/>, or any updates or successors to that profile.
+All end-entity X.509 certificates used for BPSec <bcp14>SHALL</bcp14> conform to <xref target="RFC5280"/> and any updates or successors to that profile.
       </t>
       <t>
 This profile requires Version 3 certificates due to the extensions used by this profile.
@@ -2166,9 +2166,9 @@ Although there are no currently registered COSE or PKIX code points for implemen
         <name>Inherited Security Considerations</name>
         <t>
 All of the security considerations of the underlying BPSec <xref target="RFC9172"/> apply to this security context.
-Because this security context uses whole COSE messages and inherits all COSE processing, all of the security considerations of <xref target="RFC9052"/> apply to this security context.
-When public key certificates are used, all of the security considerations of <xref target="RFC5280"/> and any other narrowing PKIX profile apply to this security context.
-When OCSP is enabled by a validating entity, the security considerations of <xref target="RFC6960"/> apply to this security context.
+Because this security context uses whole COSE messages and inherits all COSE processing, all of the security considerations of COSE <xref target="STD96"/> apply to this security context.
+When public key certificates are used, all of the security considerations of PKIX <xref target="RFC5280"/> and any other narrowing PKIX profile apply to this security context.
+When OCSP is enabled by a validating entity, the security considerations of OCSP <xref target="RFC6960"/> apply to this security context.
         </t>
       </section>
       <section anchor="sec-threat-aad-mod">
