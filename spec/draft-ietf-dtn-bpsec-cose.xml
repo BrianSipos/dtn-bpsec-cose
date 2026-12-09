@@ -43,7 +43,7 @@ This document updates RFC 9172 by providing Concise Data Definition Language (CD
       <name>Introduction</name>
       <t>
 The Bundle Protocol Security (BPSec) specification <xref target="RFC9172"/> defines structure and encoding for Block Integrity Block (BIB) and Block Confidentiality Block (BCB) types but does not specify any security contexts to be used by either of the security block types.
-The CBOR Object Signing and Encryption (COSE) specifications <xref target="STD96"/> define a structure, encoding, and registry of algorithms to use for cryptographic hashing, message authentication code (MAC) generation, signing, encryption, and key transport.
+The CBOR Object Signing and Encryption (COSE) specifications <xref target="STD96"/> define a structure, encoding, and registry of algorithms to use for cryptographic hashing, message authentication code (MAC) generation, signing, encryption, and key establishment.
 Both of these have encodings based on Concise Binary Object Representation (CBOR) <xref target="STD94"/>.
       </t>
       <t>
@@ -265,7 +265,7 @@ This context requires that a key identifier be present whenever possible, and us
           </dd>
           <dt>Make key wrapping algorithm explicit:</dt>
           <dd>
-The Default Security Contexts both include a parameter to perform key transport using the AES-KW algorithm using a shared key-encryption key (KEK) implicitly the same (or greater) strength as the content key being wrapped.
+The Default Security Contexts both include a parameter to perform key establishment using the AES-KW algorithm using a shared key-encryption key (KEK) implicitly the same (or greater) strength as the content key being wrapped.
 This context uses COSE layering to explicitly convey a key wrapping algorithm code point.
 The explicit wrapping algorithm combined with explicit key identifier makes key misuse easily detectable and avoidable.
           </dd>
@@ -282,7 +282,7 @@ It is possible for a deterministic salt to be significantly smaller than a wrapp
           </dd>
           <dt>Allow multiple recipients:</dt>
           <dd>
-Each <tt>COSE_Mac</tt> or <tt>COSE_Encrypt</tt> message can have multiple recipients, which allows the same integrity or confidentiality operation to include multiple key identifiers or key transport intended for different verifier or acceptor entities.
+Each <tt>COSE_Mac</tt> or <tt>COSE_Encrypt</tt> message can have multiple recipients, which allows the same integrity or confidentiality operation to include multiple key identifiers or use key establishment intended for different verifier or acceptor entities.
           </dd>
           <dt>Use per-operation AEAD IV:</dt>
           <dd>
@@ -1321,7 +1321,7 @@ When a <tt>COSE_Sign</tt> or <tt>COSE_Sign1</tt> is used with an RSA private key
 When a COSE signature is generated with an RSA private key, the signature uses a PSS salt in accordance with <xref section="2" target="RFC8230"/>.
           </t>
           <t>
-When generating a BCB result from an RSA public key, implementations <bcp14>SHALL</bcp14> use a <tt>COSE_Encrypt</tt> message with a recipient containing a key-wrapped CEK.
+When generating a BCB result from an RSA public key, implementations <bcp14>SHALL</bcp14> use a <tt>COSE_Encrypt</tt> message with a recipient containing an encypted CEK.
 When a <tt>COSE_Encrypt</tt> is used with an RSA public key, the recipient layer <bcp14>SHALL</bcp14> include a public key identifier (see <xref target="sec-asym-keys"/>).
           </t>
         </section>
@@ -1395,17 +1395,17 @@ For example, a choice of specific <xref target="sec-sym-keys">symmetric key iden
             <tr>
               <td>alg</td>
               <td>1</td>
-              <td>Required for COSE <xref target="RFC9052"/></td>
+              <td>Required for COSE</td>
             </tr>
             <tr>
               <td>crit</td>
               <td>2</td>
-              <td>Required for COSE <xref target="RFC9052"/></td>
+              <td>Required for COSE</td>
             </tr>
             <tr>
               <td>content type</td>
               <td>3</td>
-              <td>Optional for COSE <xref target="RFC9052"/></td>
+              <td>Optional for COSE</td>
             </tr>
             <tr>
               <td>kid</td>
@@ -1483,7 +1483,7 @@ A side effect of this is that, to satisfy COSE requirements, the "salt" paramete
       <section anchor="sec-sym-keys">
         <name>Symmetric Keys and Identifiers</name>
         <t>
-This section applies when a BIB or BCB uses a shared symmetric key for MAC, encryption, or key-wrap.
+This section applies when a BIB or BCB uses a shared symmetric key for MAC, encryption, or key establishment.
 When using symmetric keyed algorithms, the security source <bcp14>SHALL</bcp14> include a symmetric key identifier as a signature or recipient header.
 The symmetric key identifier <bcp14>SHALL</bcp14> be either a "kid" of <xref target="RFC9052"/> (possibly with "kid context" of <xref target="RFC8613"/>), or an equivalent identifier.
 This requirement makes the selection of keys by verifiers and acceptors unambiguous.
@@ -1502,7 +1502,7 @@ For example, a "kid context" can be used to identify a long-lived security assoc
       <section anchor="sec-asym-keys">
         <name>Asymmetric Key Types and Identifiers</name>
         <t>
-This section applies when a BIB uses a public key for verification or key-wrap, or when a BCB uses a public key for encryption or key-wrap.
+This section applies when a BIB uses a public key for verification or key establishment, or when a BCB uses a public key for encryption or key establishment.
 When using asymmetric keyed algorithms, the security source <bcp14>SHALL</bcp14> include a public key container or public key identifier as a signature or recipient header.
 The public key identifier <bcp14>SHALL</bcp14> be either an "x5t" or "x5chain" of <xref target="RFC9360"/>, or "kid" (possibly with "kid context"), or an equivalent identifier.
         </t>
@@ -1967,7 +1967,7 @@ A salt <bcp14>MAY</bcp14> be generated by a deterministic mechanism associated w
           </dd>
           <dt>Unique content key generation:</dt>
           <dd>
-This is needed for key-wrap recipients (either direct+A256KW or ECDH+A256KW or RSAES-OAEP algorithms).
+This is needed for key transport recipients (either direct+A256KW or ECDH+A256KW or RSAES-OAEP algorithms).
 Although the requirement here is for uniqueness, the expected mechanism of generating ephemeral content keys is to use an RNG or a KDF internal to the security source.
           </dd>
           <dt>Ephemeral ECDH key generation:</dt>
