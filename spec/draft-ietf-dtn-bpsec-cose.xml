@@ -5,7 +5,7 @@
  <!ENTITY nbhy   "&#8209;">
  <!ENTITY wj     "&#8288;">
 ]>
-<rfc xmlns:xi="http://www.w3.org/2001/XInclude" category="std" consensus="true" docName="draft-ietf-dtn-bpsec-cose-21" ipr="trust200902" sortRefs="false" symRefs="true" submissionType="IETF" tocInclude="true" updates="9172" version="3" xml:lang="en">
+<rfc xmlns:xi="http://www.w3.org/2001/XInclude" category="std" consensus="true" docName="draft-ietf-dtn-bpsec-cose-21" ipr="trust200902" sortRefs="true" symRefs="true" submissionType="IETF" tocInclude="true" updates="9172" version="3" xml:lang="en">
   <front>
     <title abbrev="BPSec COSE">Bundle Protocol Security (BPSec) COSE Context</title>
     <seriesInfo name="Internet-Draft" value="draft-ietf-dtn-bpsec-cose-21"/>
@@ -34,7 +34,7 @@ This document defines a security context suitable for using CBOR Object Signing 
 A profile for COSE, organized by algorithm families, and for public key certificates are included for BPSec interoperation.
       </t>
       <t>
-This document updates BPSec RFC 9172 by providing Concise Data Definition Language (CDDL) rules for extensible security block content.
+This document updates RFC 9172 by providing Concise Data Definition Language (CDDL) rules for extensible security block content.
       </t>
     </abstract>
   </front>
@@ -42,13 +42,14 @@ This document updates BPSec RFC 9172 by providing Concise Data Definition Langua
     <section anchor="sec-intro">
       <name>Introduction</name>
       <t>
-The Bundle Protocol Security (BPSec) Specification <xref target="RFC9172"/> defines structure and encoding for Block Integrity Block (BIB) and Block Confidentiality Block (BCB) types but does not specify any security contexts to be used by either of the security block types.
-The CBOR Object Signing and Encryption (COSE) specifications <xref target="RFC9052"/> and <xref target="RFC9053"/> defines a structure, encoding, and algorithms to use for cryptographic signing and encryption.
+The Bundle Protocol Security (BPSec) specification <xref target="RFC9172"/> defines structure and encoding for Block Integrity Block (BIB) and Block Confidentiality Block (BCB) types but does not specify any security contexts to be used by either of the security block types.
+The CBOR Object Signing and Encryption (COSE) specifications <xref target="STD96"/> define a structure, encoding, and registry of algorithms to use for cryptographic hashing, message authentication code (MAC) generation, signing, encryption, and key transport.
+Both of these have encodings based on Concise Binary Object Representation (CBOR) <xref target="STD94"/>.
       </t>
       <t>
-This document defines how to use the algorithms and encodings of COSE within BPSec blocks to apply those algorithms to Bundle security in <xref target="sec-bpsec-context"/>.
+This document defines how to use the algorithms and encodings of COSE within BPSec structures to apply those algorithms to Bundle security in <xref target="sec-bpsec-context"/>.
 A bare minimum of interoperability algorithms and algorithm parameters is specified by this document in <xref target="sec-cose"/>.
-The focus of the recommended algorithms is to allow BPSec to be used in a Public Key Infrastructure (PKI) as described in <xref target="sec-ops-pkix-env"/> using a certificate profile defined in <xref target="sec-pkix"/>, as well as environments where it is necessary to be conformant to US Committee on National Security Systems (CNSS) Commercial National Security Algorithm Suite (CNSA) version 1 <xref target="CNSA1"/> or version 2 <xref target="CNSA2"/> or the European Cybersecurity Certification Group (ECCG) Agreed Cryptographic Mechanisms (ACM) version 2 <xref target="ACM2"/> or version 3 <xref target="ACM3"/>.
+The focus of the recommended algorithms is to allow BPSec to be used in a Public Key Infrastructure (PKI) using a certificate profile defined in <xref target="sec-pkix"/>, as well as environments where it is necessary to be conformant to US Committee on National Security Systems (CNSS) Commercial National Security Algorithm Suite (CNSA) version 1 <xref target="CNSA1"/> or version 2 <xref target="CNSA2"/> or the European Cybersecurity Certification Group (ECCG) Agreed Cryptographic Mechanisms (ACM) version 2 <xref target="ACM2"/> or version 3 <xref target="ACM3"/>.
       </t>
       <t>
 Examples of specific security operations are provided in <xref target="sec-example-ops"/> to aid in implementation support of the interoperability algorithms of <xref target="sec-cose-algs"/>.
@@ -60,7 +61,7 @@ Examples of public key certificates are provided in <xref target="sec-example-pk
 The key words "<bcp14>MUST</bcp14>", "<bcp14>MUST NOT</bcp14>", "<bcp14>REQUIRED</bcp14>", "<bcp14>SHALL</bcp14>", "<bcp14>SHALL NOT</bcp14>", "<bcp14>SHOULD</bcp14>", "<bcp14>SHOULD NOT</bcp14>", "<bcp14>RECOMMENDED</bcp14>", "<bcp14>NOT RECOMMENDED</bcp14>", "<bcp14>MAY</bcp14>", and "<bcp14>OPTIONAL</bcp14>" in this document are to be interpreted as described in BCP 14 <xref target="RFC2119"/> <xref target="RFC8174"/> when, and only when, they appear in all capitals, as shown here.
         </t>
         <t>
-The following terms are taken from Bundle Protocol <xref target="RFC9171"/>.
+The following terms are taken from Bundle Protocol <xref target="RFC9171"/>:
         </t>
         <dl>
           <dt>Bundle:</dt>
@@ -85,7 +86,7 @@ The "BTSD content" is the byte string contained within the BTSD field.
           </dd>
         </dl>
         <t>
-The following terms are taken from BPSec <xref target="RFC9172"/>.
+The following terms are taken from BPSec <xref target="RFC9172"/>:
         </t>
         <dl>
           <dt>Security Operation:</dt>
@@ -137,7 +138,7 @@ Verifier nodes are determined by policy and not identified in an ASB.
           </dd>
         </dl>
         <t>
-The following terms are taken from COSE <xref target="RFC9052"/> <xref target="RFC9053"/>.
+The following terms are taken from COSE <xref target="RFC9052"/> <xref target="RFC9053"/>:
         </t>
         <dl>
           <dt>Authenticated Encryption with Associated Data (AEAD):</dt>
@@ -178,7 +179,7 @@ For this BPSec context the actual data is the BTSD content of the target block o
           </dd>
         </dl>
         <t>
-The following terms are specific to this document.
+The following terms are specific to this document:
         </t>
         <dl>
           <dt>Participating Nodes:</dt>
@@ -243,11 +244,11 @@ The BPSec specification <xref target="RFC9172"/> did not define its extension bl
       <section anchor="sec-intro-defsc">
         <name>Relationship to RFC 9173</name>
         <t>
-This specification does not formally supersede or obsolete the Default Security Contexts (BIB-HMAC-SHA2 and BCB-AES-GCM) <xref target="RFC9173"/> but it does have a functional overlapping of algorithm families and security strengths.
+This specification does not formally update or obsolete the Default Security Contexts (BIB-HMAC-SHA2 and BCB-AES-GCM) <xref target="RFC9173"/> but it does have a functional overlapping of algorithm families and security strengths.
 This section is meant to be a guide to implementations and deployments as a softer form of deprecation for the Default Security Contexts.
         </t>
         <t>
-The area in which there is overlap is solely in the symmetric key algorithms of <xref target="sec-cose-algs-sym"/>.
+The area in which there is overlap is solely in the <xref target="sec-cose-algs-sym">symmetric key algorithms</xref> and their use of the <xref target="sec-ASB-param-AAD-scope">AAD Scope parameter</xref>.
 Differences between the Default Security Contexts and the capabilities of this context are detailed below.
 As a shorthand, the term "this context" in this section includes both the BPSec definitions of <xref target="sec-bpsec-context"/> as well as the COSE interoperability profile of <xref target="sec-cose"/>.
         </t>
@@ -292,6 +293,11 @@ This context uses IV or Partial IV header parameters contained within the COSE m
           <dd>
 The BCB-AES-GCM context defined a result which allows security sources to optionally separate the AEAD authentication tag from its ciphertext or append the tag to the ciphertext.
 All content encryption algorithms in this context all unconditionally append the authentication tag.
+          </dd>
+          <dt>Expanded AAD Scope options:</dt>
+          <dd>
+The BIB-HMAC-SHA2 context defines an "IPPT Scope" parameter and the BCB-AES-GCM context defines an "AAD Scope" parameter which both allow a security operation to cover more than just the target block BTSD content, but with a limited number of options for that scope.
+This context defines its AAD Scope parameter in a more open-ended way to allow expanding the scope of a security operation to cover an arbitrary number of existing blocks chosen by the security source.
           </dd>
         </dl>
       </section>
@@ -790,7 +796,7 @@ Be aware that, because of deterministic encoding requirements here, there is no 
 When generated by the same entity they are expected to be the same, but an entity verifying or accepting a security operation <bcp14>SHALL</bcp14> treat bundle and block contents as untrusted input and re-encode the AAD parts.
           </t>
           <t>
-A CDDL representation of this data is shown below in <xref target="fig-AAD-CDDL"/>.
+A CDDL representation of this data is shown in <xref target="fig-AAD-CDDL"/>.
           </t>
           <figure anchor="fig-AAD-CDDL">
             <name>COSE context AAD CDDL</name>
@@ -858,7 +864,7 @@ This is a definite-length CBOR byte string.
 The Security Source EID and Additional Protected parameter in this data will be identical to that of the external AAD in <xref target="sec-secctx-aad"/>.
           </t>
           <t>
-A CDDL representation of this data is shown below in <xref target="fig-KDF-other-CDDL"/>.
+A CDDL representation of this data is shown in <xref target="fig-KDF-other-CDDL"/>.
           </t>
           <figure anchor="fig-KDF-other-CDDL">
             <name>COSE context KDF public info "other" CDDL</name>
@@ -1025,7 +1031,8 @@ The full set of code points available is managed by IANA in the "COSE algorithms
         </t>
         <t>
 Each algorithm in this profile is marked as being conformant to US CNSS CNSA version 1 "CNSAv1" <xref target="CNSA1"/> or version 2 "CNSAv2" <xref target="CNSA2"/> or recommended by the ECCG ACM version 2 "ACMv2" <xref target="ACM2"/> or version 3 "ACMv3" <xref target="ACM3"/> to aid in further narrowing of network-specific profiles and implementations.
-All of these algorithms in this profile are approved by US NIST FIPS 140-3 <xref target="NIST-FIPS-140"/>, however FIPS 140 certification involves review of software and hardware design and implementation detail outside the scope of this document.
+These conformance markings are included as informational hints to implementations, as additional review is needed to ensure full conformance (<em>e.g.</em>, disallowing certain layered combinations of algorithms) and is outside the scope of this document.
+All of the algorithms in this profile are approved by US NIST FIPS 140-3 <xref target="NIST-FIPS-140"/>, however FIPS 140 certification involves review of software and hardware design and implementation detail outside the scope of this document.
         </t>
         <t>
 The threshold for minimum security strength to be included in this interoperability minimum is roughly equivalent to CNSAv1, ACMv2, and the CCSDS Cryptographic Algorithms blue book <xref target="CCSDS-CCA"/>.
@@ -1161,7 +1168,7 @@ When generating a BCB result from a symmetric CEK, sources <bcp14>SHALL</bcp14> 
 When generating a BCB result from one or more symmetric KEK or KDK, sources <bcp14>SHALL</bcp14> use a <tt>COSE_Encrypt</tt> message with recipient(s) containing an indirect (wrapped or derived) CEK.
           </t>
           <t>
-Security sources <bcp14>SHALL</bcp14> manage the life-cycle of multiple-use CEKs to avoid overuse and vulnerabilities associated with large amount of plaintext processed with the same key.
+Security sources <bcp14>SHALL</bcp14> manage the lifecycle of multiple-use CEKs to avoid overuse and vulnerabilities associated with large amount of plaintext processed with the same key.
 Security verifiers and acceptors <bcp14>SHOULD</bcp14> keep track of CEKs to avoid overuse and vulnerabilities associated with multiple failures with the same key.
 Details are discussed in <xref target="sec-threat-overuse"/>.
           </t>
@@ -1642,7 +1649,7 @@ Therefore, this section discusses when their uses is appropriate and when it is 
       <section anchor="sec-ops-participating">
         <name>Understanding Participating Nodes</name>
         <t>
-For each desired security operation, all security sources, verifiers, and acceptors which process that operation (<em>i.e.</em>, the participating nodes) need to implement and configure aspects of those operations which are carried as part of a security block (<em>i.e.</em>, BPSec parameters and results, COSE message types, and COSE header parameters) as well as aspects which are not part of the security block and are manged on each node (<em>e.g.</em>, key families and key stores, algorithm families and COSE algorithm processing).
+For each desired security operation, all security sources, verifiers, and acceptors which process that operation (<em>i.e.</em>, the participating nodes) need to implement and configure aspects of those operations which are carried as part of a security block (<em>i.e.</em>, BPSec parameters and results, COSE message types, and COSE header parameters) as well as aspects which are not part of the security block and are managed on each node (<em>e.g.</em>, key families and key stores, algorithm families and COSE algorithm processing).
 For most of the following subsections, understanding the participating nodes and what they each support is critical to managing the use of BPSec COSE operations.
         </t>
         <t>
@@ -1777,7 +1784,7 @@ For example, if a security source provides integrity with an "x5t" parameter ide
 Similar to the algorithm family choice in <xref target="sec-ops-alg-choice"/>, the choice of which key identifier to use for a specific security operation (among those described in <xref target="sec-sym-keys"/> and <xref target="sec-asym-keys"/>) is expected to be based on least-common acceptable choices among the set of participating nodes.
         </t>
         <t>
-For example if overall ASB and total bundle size are driving concerns, the use of short-length narrow-scoped "kid" could be more favorable over universally-unique (but longer) identifiers such as hash-based thumbprints <xref target="RFC9679"/>.
+For example, if overall ASB and total bundle size are driving concerns, the use of short-length narrow-scoped "kid" could be more favorable over universally-unique (but longer) identifiers such as hash-based thumbprints <xref target="RFC9679"/>.
 Another example is if PKCs are available and pre-hashed for management reasons, then their thumbprints are readily available for "x5t" identifiers which can allow easy correlation between the ASB content, in-node logging, and network orchestration configuration.
         </t>
         <t>
@@ -1799,7 +1806,7 @@ There is a broader concern, likely spanning multiple administrative domains, reg
 This is also not unique to this COSE context, and will apply equally to any security operations using equivalent key material or identity-binding credentials.
         </t>
         <t>
-Management of keys and certificates includes the entire life-cycle of those items, including distributing them to participating nodes, upkeep of time-limited items such as certificate chains, and decommissioning them after their effective lifetime has ended.
+Management of keys and certificates includes the entire lifecycle of those items, including distributing them to participating nodes, upkeep of time-limited items such as certificate chains, and decommissioning them after their effective lifetime has ended.
         </t>
       </section>
       <section anchor="sec-ops-additional-hdrs">
@@ -2070,7 +2077,7 @@ Having a CA-validated certificate does not alone guarantee the identity of the s
       <section anchor="sec-threat-unident-key">
         <name>Threat: Unidentifiable Key</name>
         <t>
-The profile in <xref target="sec-cose-algs"/> recommends key identifiers when possible and the parameters in section <xref target="sec-ASB-parameters"/> allow encoding public keys where available.
+The profile in <xref target="sec-cose-algs"/> recommends key identifiers when possible and the parameters in <xref target="sec-ASB-parameters"/> allow encoding public keys where available.
 If the application using a COSE Integrity or COSE Confidentiality context leaves out key identification data (in a COSE recipient structure), a security verifier or acceptor for those BPSec blocks only has the primary block available to use when verifying or decrypting the target block.
 This leads to a situation, identified in BPSec Security Considerations, where a signature is verified to be valid but not from the expected Security Source.
         </t>
@@ -2116,7 +2123,7 @@ These limits are also discussed in specifications that register COSE algorithm c
 For example, AES-GCM imposes a strict limit that a single pair never be used for more than one encryption operation.
         </t>
         <t>
-Specific details covering modern AEAD algorithms are documented and explained in a Crypto Forum Research Group draft <xref target="I-D.irtf-cfrg-aead-limits"/>.
+Specific details covering modern AEAD algorithms are documented and explained in a Crypto Forum Research Group document <xref target="I-D.irtf-cfrg-aead-limits"/>.
         </t>
       </section>
       <section anchor="sec-threat-downgrade">
@@ -2205,18 +2212,18 @@ The use of logging enhances diagnostics for failing security configurations.
       <section anchor="sec-future-algs">
         <name>Future PQ and PQ/T Algorithm Families</name>
         <t>
-This section is non-normative and not part of the current profile in <xref target="sec-cose"/> because the referenced internet drafts do not yet make permanent registrations in the COSE algorithms registry.
+This section is non-normative and not part of the current profile in <xref target="sec-cose"/> because the referenced Internet-Drafts do not yet make permanent registrations in the COSE algorithms registry.
         </t>
         <t>
 For the case of vulnerability to a cryptographically relevant quantum computer (CRQC), algorithms for signing and key encapsulation have been published by NIST and identified by CNSS <xref target="CNSA2"/> and ECCG <xref target="ACM2"/> <xref target="ACM3"/>.
 In addition, one recommendation of the ECCG is to use PQ algorithms only in hybrid forms combined with traditional algorithms.
         </t>
         <t>
-For using a PQ signature within BIB results beyond the <xref target="sec-cose-algs-ml">ML-DSA family</xref>, drafts exist for other NIST algorithms FN-DSA <xref target="I-D.ietf-cose-falcon"/> and SLH-DSA <xref target="I-D.ietf-cose-sphincs-plus"/>.
-To address PQ/T composite signature needs (see <xref target="sec-threat-sig-strip"/>), a draft exists for using composite construction of signatures and keys <xref target="I-D.ietf-jose-pq-composite-sigs"/> in a way which is compatible with hybrid use in other IETF protocols and related cryptographic libraries.
+For using a PQ signature within BIB results beyond the <xref target="sec-cose-algs-ml">ML-DSA family</xref>, Internet-Drafts exist for other NIST algorithms FN-DSA <xref target="I-D.ietf-cose-falcon"/> and SLH-DSA <xref target="I-D.ietf-cose-sphincs-plus"/>.
+To address PQ/T composite signature needs (see <xref target="sec-threat-sig-strip"/>), an Internet-Draft exists for using composite construction of signatures and keys <xref target="I-D.ietf-jose-pq-composite-sigs"/> in a way which is compatible with hybrid use in other IETF protocols and related cryptographic libraries.
         </t>
         <t>
-For using a PQ key encapsulation mechanism (KEM) within BCB results, there are drafts for both pure ML-KEM use in a COSE recipient <xref target="I-D.ietf-cose-pqc-kem"/> and within Hybrid Public Key Encryption (HPKE) <xref target="I-D.ietf-cose-hpke"/> as both PQ-only and PQ/T composite <xref target="I-D.ietf-cose-hpke-pq-pqt"/>.
+For using a PQ key encapsulation mechanism (KEM) within BCB results, there are Internet-Drafts for both pure ML-KEM use in a COSE recipient <xref target="I-D.ietf-cose-pqc-kem"/> and within Hybrid Public Key Encryption (HPKE) <xref target="I-D.ietf-cose-hpke"/> as both PQ-only and PQ/T composite <xref target="I-D.ietf-cose-hpke-pq-pqt"/>.
 HPKE itself represents a future pathway for COSE to support more advanced encryption and recipient cipher-suites in a way which shares common processing with other IETF protocols and related cryptographic libraries.
         </t>
       </section>
@@ -2361,8 +2368,6 @@ The value range is a bit position within an unsigned 64-bit integer.
     </section>
   </middle>
   <back>
-    <displayreference target="CCSDS-IGCA" to="IGCA"/>
-    <displayreference target="CCSDS-CCA" to="CCA"/>
     <displayreference target="NIST-FIPS-140" to="FIPS-140"/>
     <displayreference target="NIST-SP800-57" to="SP800-57"/>
     <!-- Include references per https://authors.ietf.org/references-in-rfcxml -->
@@ -2406,8 +2411,8 @@ The value range is a bit position within an unsigned 64-bit integer.
         <xi:include href="https://xml2rfc.tools.ietf.org/public/rfc/bibxml/reference.RFC.8551.xml"/>
         <xi:include href="https://xml2rfc.tools.ietf.org/public/rfc/bibxml/reference.RFC.8610.xml"/>
         <xi:include href="https://xml2rfc.tools.ietf.org/public/rfc/bibxml/reference.RFC.8613.xml"/>
-        <xi:include href="https://xml2rfc.tools.ietf.org/public/rfc/bibxml/reference.RFC.8949.xml"/>
-        <xi:include href="https://xml2rfc.tools.ietf.org/public/rfc/bibxml/reference.RFC.9052.xml"/>
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml-rfcsubseries/reference.STD.94.xml"/>
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml-rfcsubseries/reference.STD.96.xml"/>
         <xi:include href="https://xml2rfc.tools.ietf.org/public/rfc/bibxml/reference.RFC.9172.xml"/>
         <xi:include href="https://xml2rfc.tools.ietf.org/public/rfc/bibxml/reference.RFC.9174.xml"/>
         <xi:include href="https://xml2rfc.tools.ietf.org/public/rfc/bibxml/reference.RFC.9360.xml"/>
