@@ -138,7 +138,7 @@ Verifier nodes are determined by policy and not identified in an ASB.
           </dd>
         </dl>
         <t>
-The following terms are taken from COSE <xref target="RFC9052"/> <xref target="RFC9053"/>:
+The following terms are taken from COSE <xref target="STD96"/> <xref target="RFC9053"/>:
         </t>
         <dl>
           <dt>Authenticated Encryption with Associated Data (AEAD):</dt>
@@ -392,7 +392,7 @@ The Additional Protected parameter is the portion of this data which is included
               </li>
               <li>
 The Security Results are also not included directly, but these are the COSE messages themselves which are designed to be handled as plaintext.
-There are portions of each COSE message (result) which is included in the internal AAD (via <tt>MAC_structure</tt>, <tt>Sig_structure</tt>, or <tt>Enc_structure</tt>) as defined by COSE <xref target="RFC9052"/>.
+There are portions of each COSE message which is included in the internal AAD (via <tt>MAC_structure</tt>, <tt>Sig_structure</tt>, or <tt>Enc_structure</tt>) as defined by COSE.
               </li>
             </ul>
           </dd>
