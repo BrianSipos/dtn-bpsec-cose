@@ -30,6 +30,7 @@ bstr
 btsd
 BTSD
 bundleSecurity
+Burak
 Canonicalization
 CAs
 CBOR
@@ -104,6 +105,7 @@ keypair
 keypairs
 KeySet
 Koisser
+lifecycle
 LLC
 LSbit
 Lukas
@@ -113,6 +115,7 @@ NIST
 nonRepudiation
 OAEP
 OCSP
+Oktenli
 PartyU
 PartyV
 PDU
@@ -160,5 +163,3 @@ verifier
 verifiers
 Wireshark
 XPath
-Burak
-Oktenli
