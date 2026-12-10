@@ -1314,7 +1314,7 @@ Uses of ML keys for creating or consuming a BCB result are not supported by this
         <name>Header Parameter Requirements</name>
         <t>
 The set of COSE header parameters needed for interoperability is listed in this section.
-The full set of COSE header parameters available is managed by IANA <xref target="IANA-COSE"/>.
+The full set of code points available is managed by IANA in the "COSE Header Parameters" and "COSE Header Algorithm Parameters" registries <xref target="IANA-COSE"/>.
         </t>
         <t>
 Implementations conforming to this specification <bcp14>SHALL</bcp14> support the header parameters in <xref target="tab-cose-hdrs"/>.
@@ -4568,7 +4568,7 @@ These security contexts are intended to be used both for testing the interoperab
         </t>
       </blockquote>
       <t>
-This section is meant to be a guide to implementations and deployments as a softer form of deprecation for the Default Security Contexts by explaining how this context replaces, fixes deficiencies of, and adds extensibility to their capabilities.
+This appendix details the algorithm families and security capabilities of the Default Security Contexts that partially overlap capabilities of this context.
 As a shorthand, the term "this context" in this section includes both the BPSec definitions of <xref target="sec-bpsec-context"/> as well as the COSE interoperability profile of <xref target="sec-cose"/>.
       </t>
       <t>
@@ -4623,6 +4623,10 @@ The BIB-HMAC-SHA2 context defines an "IPPT Scope" parameter and the BCB-AES-GCM 
 This context defines its AAD Scope parameter in a more open-ended way to allow expanding the scope of a security operation to cover an arbitrary number of existing blocks chosen by the security source.
         </dd>
       </dl>
+      <t>
+The COSE context defined in this specification expands from and improves upon the Default Security Contexts.
+Therefore, it is <bcp14>RECOMMENDED</bcp14> that the COSE context be used instead of the Default Security Contexts in any deployment able to support the additional security block size and processing requirements imposed by this context.
+      </t>
     </section>
     <section anchor="sec-doc-ack" numbered="false">
       <name>Acknowledgments</name>
