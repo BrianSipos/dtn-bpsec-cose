@@ -55,6 +55,9 @@ The focus of the recommended algorithms is to allow BPSec to be used in a Public
 Examples of specific security operations are provided in <xref target="sec-example-ops"/> to aid in implementation support of the interoperability algorithms of <xref target="sec-cose-algs"/>.
 Examples of public key certificates are provided in <xref target="sec-example-pkc"/> which are compatible with the profile in <xref target="sec-pkix"/> and specific corresponding algorithms.
       </t>
+      <t>
+This specification does not formally update or obsolete the Default Security Contexts <xref target="RFC9173"/> but can act as a functional replacement as explained in <xref target="sec-rel-defsc"/>.
+      </t>
       <section>
         <name>Terminology</name>
         <t>
@@ -240,66 +243,6 @@ The definition for the rule <tt>COSE_CertHash</tt> is taken from COSE X.509 <xre
 The definitions for the rules <tt>eid</tt>, <tt>primary-block</tt>, and <tt>extension-block</tt>, <tt>block-control-flags</tt>, the socket <tt>$extension-block</tt>, and the generic rule <tt>extension-block-use</tt> are taken from BP <xref target="RFC9171"/>.
 The BPSec specification <xref target="RFC9172"/> did not define its extension blocks using CDDL, so a supplementary definition for BPSec is provided in <xref target="sec-cddl-bpsec"/>.
         </t>
-      </section>
-      <section anchor="sec-intro-defsc">
-        <name>Relationship to RFC 9173</name>
-        <t>
-This specification does not formally update or obsolete the Default Security Contexts (BIB-HMAC-SHA2 and BCB-AES-GCM) <xref target="RFC9173"/> but it does have a functional overlapping of algorithm families and security strengths.
-This section is meant to be a guide to implementations and deployments as a softer form of deprecation for the Default Security Contexts.
-        </t>
-        <t>
-The area in which there is overlap is solely in the <xref target="sec-cose-algs-sym">symmetric key algorithms</xref> and their use of the <xref target="sec-ASB-param-AAD-scope">AAD Scope parameter</xref>.
-Differences between the Default Security Contexts and the capabilities of this context are detailed below.
-As a shorthand, the term "this context" in this section includes both the BPSec definitions of <xref target="sec-bpsec-context"/> as well as the COSE interoperability profile of <xref target="sec-cose"/>.
-        </t>
-        <dl>
-          <dt>Raised minimum strength:</dt>
-          <dd>
-The available SHA Variant code points in <xref section="3.3.1" target="RFC9173"/> and AES Variant code points in <xref section="4.3.2" target="RFC9173"/> include security strengths below the CNSA and ACM minimums, which are excluded from this context.
-The lower strength algorithms are, however, still registered for use by COSE and available to implementations in private use environments which do not need outside interoperability.
-          </dd>
-          <dt>Require key identifier:</dt>
-          <dd>
-The Default Security Contexts do not include parameters or results able to affirmatively identify which shared key is to be used by a verifier or acceptor.
-This context requires that a key identifier be present whenever possible, and uses registered COSE header parameters to convey such identifiers.
-          </dd>
-          <dt>Make key wrapping algorithm explicit:</dt>
-          <dd>
-The Default Security Contexts both include a parameter to perform key transport using the AES-KW algorithm using a shared key-encryption key (KEK) implicitly the same (or greater) strength as the content key being wrapped.
-This context uses COSE layering to explicitly convey a key wrapping algorithm code point.
-The explicit wrapping algorithm combined with explicit key identifier makes key misuse easily detectable and avoidable.
-          </dd>
-          <dt>Use per-operation key wrapping:</dt>
-          <dd>
-The Default Security Contexts allow key wrapping to occur within a parameter, which applies to all operations of a security block and forces the same content key to be used for all of the operations.
-This context uses key wrapping in a recipient layer within the COSE message of each result, so separate wrapping (or a separate content key) can be applied to each operation of a security block.
-          </dd>
-          <dt>Allow key derivation:</dt>
-          <dd>
-The Default Security Contexts provide only key wrapping as a way to separate a limited-use content key from a shared symmetric key, for which the wrapped key length is the content key length plus an authentication tag length.
-This context allows a KDF algorithm to be used to derive a content key from a shared key-derivation key (KDK) based on, in part, a salt value.
-It is possible for a deterministic salt to be significantly smaller than a wrapped key.
-          </dd>
-          <dt>Allow multiple recipients:</dt>
-          <dd>
-Each <tt>COSE_Mac</tt> or <tt>COSE_Encrypt</tt> message can have multiple recipients, which allows the same integrity or confidentiality operation to include multiple key identifiers or use key establishment intended for different verifier or acceptor entities.
-          </dd>
-          <dt>Use per-operation AEAD IV:</dt>
-          <dd>
-The BCB-AES-GCM context defined a parameter to carry its IV bytes, which can easily result in reuse of pairs of key-and-IV because the parameter applies to all operations of a security block.
-This context uses IV or Partial IV header parameters contained within the COSE message of each result, so will separate the IV used for each operation of a security block.
-          </dd>
-          <dt>Always append AEAD tag:</dt>
-          <dd>
-The BCB-AES-GCM context defined a result which allows security sources to optionally separate the AEAD authentication tag from its ciphertext or append the tag to the ciphertext.
-All content encryption algorithms in this context all unconditionally append the authentication tag.
-          </dd>
-          <dt>Expanded AAD Scope options:</dt>
-          <dd>
-The BIB-HMAC-SHA2 context defines an "IPPT Scope" parameter and the BCB-AES-GCM context defines an "AAD Scope" parameter which both allow a security operation to cover more than just the target block BTSD content, but with a limited number of options for that scope.
-This context defines its AAD Scope parameter in a more open-ended way to allow expanding the scope of a security operation to cover an arbitrary number of existing blocks chosen by the security source.
-          </dd>
-        </dl>
       </section>
     </section>
     <section anchor="sec-bpsec-context">
@@ -1093,7 +1036,7 @@ Implementations conforming to this specification <bcp14>SHALL</bcp14> support th
           </t>
           <aside>
             <t>
-The symmetric keyed algorithms here are not a super-set of those available in the Default Security Contexts, see <xref target="sec-intro-defsc"/> for details.
+The symmetric keyed algorithms here are not a super-set of those available in the Default Security Contexts, see <xref target="sec-rel-defsc"/> for details.
             </t>
           </aside>
           <t>
@@ -4612,6 +4555,74 @@ bpsec-context-use<ContextId, ParamPair, ResultPair> = [
   ]
 ]
 ]]></sourcecode>
+    </section>
+    <section anchor="sec-rel-defsc">
+      <name>Relationship to RFC 9173</name>
+      <t>
+The BPSec Default Security Contexts (BIB-HMAC-SHA2 and BCB-AES-GCM) <xref target="RFC9173"/> were defined as a placeholder to support BPSec implementation and testing.
+From the abstract of their specification, their purpose is explained as:
+      </t>
+      <blockquote>
+        <t>
+These security contexts are intended to be used both for testing the interoperability of BPSec implementations and for providing basic security operations when no other security contexts are defined or otherwise required for a network.
+        </t>
+      </blockquote>
+      <t>
+This section is meant to be a guide to implementations and deployments as a softer form of deprecation for the Default Security Contexts by explaining how this context replaces, fixes deficiencies of, and adds extensibility to their capabilities.
+As a shorthand, the term "this context" in this section includes both the BPSec definitions of <xref target="sec-bpsec-context"/> as well as the COSE interoperability profile of <xref target="sec-cose"/>.
+      </t>
+      <t>
+The area in which there is overlap is solely in the <xref target="sec-cose-algs-sym">symmetric key algorithms</xref> and their use of the <xref target="sec-ASB-param-AAD-scope">AAD Scope parameter</xref>.
+Differences between the Default Security Contexts and the capabilities of this context are detailed below.
+      </t>
+      <dl>
+        <dt>Raised minimum strength:</dt>
+        <dd>
+The available SHA Variant code points in <xref section="3.3.1" target="RFC9173"/> and AES Variant code points in <xref section="4.3.2" target="RFC9173"/> include security strengths below the CNSA and ACM minimums, which are excluded from this context.
+The lower strength algorithms are, however, still registered for use by COSE and available to implementations in private use environments which do not need outside interoperability.
+        </dd>
+        <dt>Require key identifier:</dt>
+        <dd>
+The Default Security Contexts do not include parameters or results able to affirmatively identify which shared key is to be used by a verifier or acceptor.
+This context requires that a key identifier be present whenever possible, and uses registered COSE header parameters to convey such identifiers.
+        </dd>
+        <dt>Make key wrapping algorithm explicit:</dt>
+        <dd>
+The Default Security Contexts both include a parameter to perform key transport using the AES-KW algorithm using a shared key-encryption key (KEK) implicitly the same (or greater) strength as the content key being wrapped.
+This context uses COSE layering to explicitly convey a key wrapping algorithm code point.
+The explicit wrapping algorithm combined with explicit key identifier makes key misuse easily detectable and avoidable.
+        </dd>
+        <dt>Use per-operation key wrapping:</dt>
+        <dd>
+The Default Security Contexts allow key wrapping to occur within a parameter, which applies to all operations of a security block and forces the same content key to be used for all of the operations.
+This context uses key wrapping in a recipient layer within the COSE message of each result, so separate wrapping (or a separate content key) can be applied to each operation of a security block.
+        </dd>
+        <dt>Allow key derivation:</dt>
+        <dd>
+The Default Security Contexts provide only key wrapping as a way to separate a limited-use content key from a shared symmetric key, for which the wrapped key length is the content key length plus an authentication tag length.
+This context allows a KDF algorithm to be used to derive a content key from a shared key-derivation key (KDK) based on, in part, a salt value.
+It is possible for a deterministic salt to be significantly smaller than a wrapped key.
+        </dd>
+        <dt>Allow multiple recipients:</dt>
+        <dd>
+Each <tt>COSE_Mac</tt> or <tt>COSE_Encrypt</tt> message can have multiple recipients, which allows the same integrity or confidentiality operation to include multiple key identifiers or use key establishment intended for different verifier or acceptor entities.
+        </dd>
+        <dt>Use per-operation AEAD IV:</dt>
+        <dd>
+The BCB-AES-GCM context defined a parameter to carry its IV bytes, which can easily result in reuse of pairs of key-and-IV because the parameter applies to all operations of a security block.
+This context uses IV or Partial IV header parameters contained within the COSE message of each result, so will separate the IV used for each operation of a security block.
+        </dd>
+        <dt>Always append AEAD tag:</dt>
+        <dd>
+The BCB-AES-GCM context defined a result which allows security sources to optionally separate the AEAD authentication tag from its ciphertext or append the tag to the ciphertext.
+All content encryption algorithms in this context all unconditionally append the authentication tag.
+        </dd>
+        <dt>Expanded AAD Scope options:</dt>
+        <dd>
+The BIB-HMAC-SHA2 context defines an "IPPT Scope" parameter and the BCB-AES-GCM context defines an "AAD Scope" parameter which both allow a security operation to cover more than just the target block BTSD content, but with a limited number of options for that scope.
+This context defines its AAD Scope parameter in a more open-ended way to allow expanding the scope of a security operation to cover an arbitrary number of existing blocks chosen by the security source.
+        </dd>
+      </dl>
     </section>
     <section anchor="sec-doc-ack" numbered="false">
       <name>Acknowledgments</name>
