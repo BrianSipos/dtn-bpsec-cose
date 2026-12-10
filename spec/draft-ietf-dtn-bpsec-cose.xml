@@ -4625,7 +4625,7 @@ This context defines its AAD Scope parameter in a more open-ended way to allow e
       </dl>
       <t>
 The COSE context defined in this specification expands from and improves upon the Default Security Contexts.
-Therefore, it is <bcp14>RECOMMENDED</bcp14> that the COSE context be used instead of the Default Security Contexts in any deployment able to support the additional security block size and processing requirements imposed by this context.
+Therefore, it is <bcp14>RECOMMENDED</bcp14> that this COSE context be used instead of the Default Security Contexts in any deployment able to support the additional security block size and processing requirements imposed by this context.
       </t>
     </section>
     <section anchor="sec-doc-ack" numbered="false">
