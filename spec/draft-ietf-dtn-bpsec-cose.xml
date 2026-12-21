@@ -1196,11 +1196,11 @@ The current ECDH-based algorithms using AES key wrap (code -29 through -34) use 
           </table>
           <t>
 When generating a BIB result from an ECC private key, implementations <bcp14>SHALL</bcp14> use a <tt>COSE_Sign</tt> or <tt>COSE_Sign1</tt> using the private key directly.
-When a <tt>COSE_Sign</tt> or <tt>COSE_Sign1</tt> is used with an ECC private key, the top-layer headers <bcp14>SHALL</bcp14> include a corresponding public key identifier (see <xref target="sec-asym-keys"/>).
+All COSE message signatures using asymmetric keys include a public key identifier as required by <xref target="sec-asym-keys"/>.
           </t>
           <t>
 When generating a BCB result from an ECC public key, implementations <bcp14>SHALL</bcp14> use a <tt>COSE_Encrypt</tt> message with a recipient containing an indirect (wrapped or derived) CEK.
-When a <tt>COSE_Encrypt</tt> is used with an ECC public key, the recipient layer <bcp14>SHALL</bcp14> include a public key identifier (see <xref target="sec-asym-keys"/>).
+All COSE message recipients using asymmetric keys include a public key identifier as required by <xref target="sec-asym-keys"/>.
 When a <tt>COSE_Encrypt</tt> is used with an ECC public key, the security source <bcp14>SHALL</bcp14> either generate an ephemeral ECC keypair or choose a unique HKDF "salt" for each security operation.
           </t>
           <t>
@@ -1260,12 +1260,12 @@ The RSA-based algorithms are CNSAv1 and ACMv2 conformant only when used with a k
           </table>
           <t>
 When generating a BIB result from an RSA private key, implementations <bcp14>SHALL</bcp14> use a <tt>COSE_Sign</tt> or <tt>COSE_Sign1</tt> using the private key directly.
-When a <tt>COSE_Sign</tt> or <tt>COSE_Sign1</tt> is used with an RSA private key, the top-layer headers <bcp14>SHALL</bcp14> include a public key identifier (see <xref target="sec-asym-keys"/>).
+All COSE message signatures using asymmetric keys include a public key identifier as required by <xref target="sec-asym-keys"/>.
 When a COSE signature is generated with an RSA private key, the signature uses a PSS salt in accordance with <xref section="2" target="RFC8230"/>.
           </t>
           <t>
 When generating a BCB result from an RSA public key, implementations <bcp14>SHALL</bcp14> use a <tt>COSE_Encrypt</tt> message with a recipient containing an encrypted CEK.
-When a <tt>COSE_Encrypt</tt> is used with an RSA public key, the recipient layer <bcp14>SHALL</bcp14> include a public key identifier (see <xref target="sec-asym-keys"/>).
+All COSE message recipients using asymmetric keys include a public key identifier as required by <xref target="sec-asym-keys"/>.
           </t>
         </section>
         <section anchor="sec-cose-algs-ml">
@@ -1303,7 +1303,7 @@ Implementations conforming to this specification <bcp14>SHALL</bcp14> support th
           </table>
           <t>
 When generating a BIB result from an ML private key, implementations <bcp14>SHALL</bcp14> use a <tt>COSE_Sign</tt> or <tt>COSE_Sign1</tt> using the private key directly.
-When a <tt>COSE_Sign</tt> or <tt>COSE_Sign1</tt> is used with an ML private key, the top-layer headers <bcp14>SHALL</bcp14> include a public key identifier (see <xref target="sec-asym-keys"/>).
+All COSE message signatures using asymmetric keys include a public key identifier as required by <xref target="sec-asym-keys"/>.
           </t>
           <t>
 Uses of ML keys for creating or consuming a BCB result are not supported by this profile (see <xref target="sec-future-algs"/>).
@@ -1446,7 +1446,8 @@ For example, a "kid context" can be used to identify a long-lived security assoc
         <name>Asymmetric Key Types and Identifiers</name>
         <t>
 This section applies when a BIB uses a public key for verification or key establishment, or when a BCB uses a public key for encryption or key establishment.
-When using asymmetric keyed algorithms, the security source <bcp14>SHALL</bcp14> include a public key container or public key identifier as a signature or recipient header.
+When using asymmetric keyed algorithms, the security source <bcp14>SHALL</bcp14> include a public key container or public key identifier in each header map of the highest-layers of a COSE message (<em>e.g.</em>, each signature or recipient header).
+This inclusion can be either direct, within the result message, or indirect using the <xref target="sec-ASB-param-additional">additional header map parameters</xref>.
 The public key identifier <bcp14>SHALL</bcp14> be either an "x5t" or "x5chain" of <xref target="RFC9360"/>, or "kid" (possibly with "kid context"), or an equivalent identifier.
         </t>
         <t>
@@ -1458,7 +1459,7 @@ Risks of not including related credential data are described in <xref target="se
         <t>
 When present, public keys and certificates <bcp14>SHOULD</bcp14> be included as additional header parameters rather than within result COSE messages.
 This provides size efficiency when multiple security results are present because they will all be from the same security source and likely share the same public key material.
-Security verifiers and acceptors <bcp14>SHALL</bcp14> still process public keys or certificates present in a result message or recipient as applying to that individual COSE level.
+Security verifiers and acceptors <bcp14>SHALL</bcp14> still process public keys or certificates present in a result message or recipient as applying to that individual COSE layer.
         </t>
         <t>
 Security verifiers and acceptors <bcp14>SHALL</bcp14> aggregate all COSE Key objects from all parameters within a single BIB or BCB, independent of encoded type or order of parameters.
@@ -2533,7 +2534,7 @@ These examples are intended to cover a variety of different security services, B
       </t>
       <t>
 All of these examples operate within the context of a bundle having primary block of <xref target="fig-ex-primary-block"/> with a payload block of <xref target="fix-ex-payload-block"/>.
-All example figures use the extended diagnostic notation <xref target="RFC8610"/>.
+All example figures use the CBOR extended diagnostic notation defined in <xref section="G" target="RFC8610"/>.
       </t>
       <figure anchor="fig-ex-primary-block">
         <name>Primary block CBOR diagnostic</name>
