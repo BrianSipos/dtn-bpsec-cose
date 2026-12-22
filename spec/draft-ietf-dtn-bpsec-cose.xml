@@ -222,6 +222,25 @@ Many header parameters used by COSE (<em>e.g.</em>, key identifiers) depend on t
         </ul>
       </section>
       <section>
+        <name>Extensibility</name>
+        <t>
+This context is extensible in the following aspects.
+Both of these aspects are controlled by IANA registries having code points reserved for experimental and private use.
+        </t>
+        <dl>
+          <dt>Binding of bundle data into COSE processing:</dt>
+          <dd>
+This binding is controlled by the <xref target="sec-ASB-param-AAD-scope">AAD Scope parameter</xref>.
+Values of this parameter are processed based on IANA registries for special keys and for value flags, both defined in <xref target="sec-iana-bundle"/>.
+          </dd>
+          <dt>COSE processing:</dt>
+          <dd>
+This context embeds full COSE messages within its <xref target="sec-ASB-results">security results</xref>, so the extensibility of COSE applies to each result.
+COSE processing uses IANA registries for its header parameters and for its algorithms, both defined in <xref target="STD96"/>.
+          </dd>
+        </dl>
+      </section>
+      <section>
         <name>Use of CDDL</name>
         <t>
 This document defines CBOR structure using the CDDL of <xref target="RFC8610"/>.
