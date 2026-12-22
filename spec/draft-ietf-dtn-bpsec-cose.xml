@@ -1268,12 +1268,12 @@ When generating a BCB result from an RSA public key, implementations <bcp14>SHAL
 All COSE message recipients using asymmetric keys include a public key identifier as required by <xref target="sec-asym-keys"/>.
           </t>
         </section>
-        <section anchor="sec-cose-algs-ml">
-          <name>ML Algorithms</name>
+        <section anchor="sec-cose-algs-mldsa">
+          <name>ML-DSA Algorithms</name>
           <t>
-Implementations conforming to this specification <bcp14>SHALL</bcp14> support the module-lattice-based (ML) algorithms in <xref target="tab-cose-algs-ml"/> if they will operate with ML key material.
+Implementations conforming to this specification <bcp14>SHALL</bcp14> support the module-lattice-based digital signature algorithm (ML-DSA) algorithms in <xref target="tab-cose-algs-mldsa"/> if they will operate with ML-DSA key material.
           </t>
-          <table anchor="tab-cose-algs-ml">
+          <table anchor="tab-cose-algs-mldsa">
             <name>ML Algorithms</name>
             <thead>
               <tr>
@@ -1302,11 +1302,11 @@ Implementations conforming to this specification <bcp14>SHALL</bcp14> support th
             </tbody>
           </table>
           <t>
-When generating a BIB result from an ML private key, implementations <bcp14>SHALL</bcp14> use a <tt>COSE_Sign</tt> or <tt>COSE_Sign1</tt> using the private key directly.
+When generating a BIB result from an ML-DSA private key, implementations <bcp14>SHALL</bcp14> use a <tt>COSE_Sign</tt> or <tt>COSE_Sign1</tt> using the private key directly.
 All COSE message signatures using asymmetric keys include a public key identifier as required by <xref target="sec-asym-keys"/>.
           </t>
           <t>
-Uses of ML keys for creating or consuming a BCB result are not supported by this profile (see <xref target="sec-future-algs"/>).
+Uses of ML key material for creating or consuming a BCB result are not supported by this profile (see <xref target="sec-future-algs"/>).
           </t>
         </section>
       </section>
@@ -1527,9 +1527,9 @@ This is restricted to only <tt>id-ecPublicKey</tt> by CNSAv1 in <xref section="5
 Public keys for RSASSA-PSS or RSAES-OAEP (see <xref target="sec-cose-algs-rsa"/>) use public key algorithm <tt>rsaEncryption</tt> <xref target="RFC3279"/> generally, or use <tt>id-RSASSA-PSS</tt> or <tt>id-RSAES-OAEP</tt> <xref target="RFC4055"/> for narrow limiting.
 This is restricted to only <tt>rsaEncryption</tt> by CNSAv1 in <xref section="5.4.2" target="RFC8603"/> and by the CA/B Forum <xref target="CABF-TLS"/> <xref target="CABF-SMIME"/>.
         </dd>
-        <dt>ML families:</dt>
+        <dt>ML-DSA family:</dt>
         <dd>
-Public keys for ML-DSA (see <xref target="sec-cose-algs-ml"/>) use separate public key algorithms <tt>id-ml-dsa-44</tt>, <tt>id-ml-dsa-65</tt>, and <tt>id-ml-dsa-87</tt> <xref target="RFC9881"/>.
+Public keys for ML-DSA (see <xref target="sec-cose-algs-mldsa"/>) use a separate public key algorithm for each strength <tt>id-ml-dsa-44</tt>, <tt>id-ml-dsa-65</tt>, and <tt>id-ml-dsa-87</tt> <xref target="RFC9881"/>.
 This is restricted to only <tt>id-ml-dsa-87</tt> by CNSAv2 in <xref section="6.4" target="I-D.jenkins-cnsa2-pkix-profile"/>.
         </dd>
       </dl>
@@ -2163,7 +2163,7 @@ For the case of vulnerability to a cryptographically relevant quantum computer (
 In addition, one recommendation of the ECCG is to use PQ algorithms only in hybrid forms combined with traditional algorithms.
         </t>
         <t>
-For using a PQ signature within BIB results beyond the <xref target="sec-cose-algs-ml">ML-DSA family</xref>, Internet-Drafts exist for other NIST algorithms FN-DSA <xref target="I-D.ietf-cose-falcon"/> and SLH-DSA <xref target="I-D.ietf-cose-sphincs-plus"/>.
+For using a PQ signature within BIB results beyond the <xref target="sec-cose-algs-mldsa">ML-DSA family</xref>, Internet-Drafts exist for other NIST algorithms FN-DSA <xref target="I-D.ietf-cose-falcon"/> and SLH-DSA <xref target="I-D.ietf-cose-sphincs-plus"/>.
 To address PQ/T composite signature needs (see <xref target="sec-threat-sig-strip"/>), an Internet-Draft exists for using composite construction of signatures and keys <xref target="I-D.ietf-jose-pq-composite-sigs"/> in a way which is compatible with hybrid use in other IETF protocols and related cryptographic libraries.
         </t>
         <t>
